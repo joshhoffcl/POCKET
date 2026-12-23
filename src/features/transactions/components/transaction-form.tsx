@@ -1,0 +1,101 @@
+"use client";
+
+import { useState } from "react";
+import { ChoiceField } from "@/components/form/choice-field";
+import { DialogForm } from "@/components/form/dialog-form";
+import { MoneyField } from "@/components/form/money-field";
+import { SelectField } from "@/components/form/select-field";
+import { TextAreaField } from "@/components/form/text-area-field";
+import { TextField } from "@/components/form/text-field";
+import type { PocketOption } from "@/features/pockets/types";
+import { today } from "@/lib/dates";
+import { formatPeso, toPesoInput } from "@/lib/money";
+import { addTransaction, updateTransaction } from "../actions";
+import { paymentMethods } from "../schemas";
+import type { Category, TransactionRecord } from "../types";
+
+const methodOptions = [
+  { value: "", label: "Not set" },
+  ...Object.entries(paymentMethods).map(([value, label]) => ({ value, label })),
+];
+
+/** Records a transaction, or edits the one passed in. Rendered only in an open dialog. */
+export function TransactionForm({
+  transaction,
+  categories,
+  pockets,
+  onClose,
+}: {
+  transaction?: TransactionRecord;
+  categories: Category[];
+  pockets: PocketOption[];
+  onClose: () => void;
+}) {
+  const [id] = useState(() => transaction?.id ?? crypto.randomUUID());
+  const [type, setType] = useState<string>(transaction?.type ?? "expense");
+  const categoryOptions = categories
+    .filter((category) => category.type === type)
+    .map(({ id: value, name: label }) => ({ value, label }));
+  // An archived pocket is only offered on a transaction that already has it.
+  const pocketOptions = pockets
+    .filter((pocket) => pocket.archived_at === null || pocket.id === transaction?.pocket_id)
+    .map((pocket) => ({
+      value: pocket.id,
+      label: `${pocket.name} (${pocket.archived_at ? "archived" : formatPeso(pocket.balance)})`,
+    }));
+  return (
+    <DialogForm
+      action={transaction ? updateTransaction : addTransaction}
+      submitLabel={transaction ? "Save changes" : type === "income" ? "Record income" : "Record expense"}
+      pendingLabel="Saving…"
+      onClose={onClose}
+    >
+      <input type="hidden" name="id" value={id} />
+      <ChoiceField
+        name="type"
+        label="Type"
+        defaultValue={type}
+        onValueChange={setType}
+        choices={[
+          { value: "expense", label: "Expense" },
+          { value: "income", label: "Income" },
+        ]}
+      />
+      <MoneyField name="amount" label="Amount" defaultValue={transaction && toPesoInput(transaction.amount)} />
+      <TextField
+        name="title"
+        label="Description"
+        maxLength={120}
+        autoComplete="off"
+        placeholder={type === "income" ? "December pay" : "Lunch with the team"}
+        defaultValue={transaction?.title}
+      />
+      {/* The key resets the choice when the type changes, because each type has its own categories. */}
+      <SelectField
+        key={type}
+        name="categoryId"
+        label="Category"
+        options={[{ value: "", label: "Choose a category" }, ...categoryOptions]}
+        defaultValue={transaction?.type === type ? transaction.category_id : ""}
+      />
+      <TextField type="date" name="date" label="Date" max={today()} defaultValue={transaction?.occurred_on ?? today()} />
+      <SelectField
+        name="paymentMethod"
+        label="Payment method"
+        optional
+        options={methodOptions}
+        defaultValue={transaction?.payment_method ?? ""}
+      />
+      {pocketOptions.length > 0 && (
+        <SelectField
+          name="pocketId"
+          label={type === "income" ? "Put into pocket" : "Paid from pocket"}
+          optional
+          options={[{ value: "", label: "No pocket" }, ...pocketOptions]}
+          defaultValue={transaction?.pocket_id ?? ""}
+        />
+      )}
+      <TextAreaField name="notes" label="Notes" optional maxLength={500} defaultValue={transaction?.notes} />
+    </DialogForm>
+  );
+}

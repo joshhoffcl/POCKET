@@ -1,26 +1,181 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-heading: var(--font-geist-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-feature-muted: var(--feature-muted);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-share-1: var(--share-1);
+  --color-share-2: var(--share-2);
+  --color-share-3: var(--share-3);
+  --color-share-4: var(--share-4);
+  --color-share-5: var(--share-5);
+  --color-share-6: var(--share-6);
+  --color-split-1: var(--split-1);
+  --color-split-2: var(--split-2);
+  --color-split-3: var(--split-3);
+  --color-split-4: var(--split-4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Monochrome: brand and surfaces are pure neutrals. Only budget status uses colour. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --background: #f7f7f7;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --sidebar: #eeeeee;
+
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --accent: #e8e8e8;
+  --accent-foreground: #171717;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #171717;
+  --muted: #f0f0f0;
+  --muted-foreground: #5f5f5f;
+  --border: #e4e4e4;
+  --input: #d0d0d0;
+  --ring: #6b6b6b;
+
+  /* The balance panel. Stays dark in both themes, so it has its own surface. */
+  --feature: #171717;
+  --feature-foreground: #fafafa;
+  --feature-muted: #b8b8b8;
+
+  /* Series in a chart, always with a legend or a label */
+  --chart-1: #171717;
+  --chart-2: #8c8c8c;
+
+  /* Parts of a whole, largest first. Every part is also named in a list beside the chart */
+  --share-1: #171717;
+  --share-2: #404040;
+  --share-3: #666666;
+  --share-4: #8c8c8c;
+  --share-5: #b0b0b0;
+  --share-6: #d0d0d0;
+
+  /* Steps for splitting a balance on the feature surface, largest share first */
+  --split-1: #ffffff;
+  --split-2: #b8b8b8;
+  --split-3: #8c8c8c;
+  --split-4: #6e6e6e;
+
+  /* Status: always paired with text, never colour alone */
+  --warning: #b7791f;
+  --warning-foreground: #8a5608;
+  --warning-muted: #f6ead6;
+  --destructive: #b3372b;
+  --destructive-muted: #f8e1de;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0e0e0e;
+  --foreground: #ededed;
+  --card: #1a1a1a;
+  --card-foreground: #ededed;
+  --popover: #212121;
+  --popover-foreground: #ededed;
+  --sidebar: #080808;
+
+  --primary: #f2f2f2;
+  --primary-foreground: #141414;
+  --accent: #333333;
+  --accent-foreground: #ededed;
+  --secondary: #292929;
+  --secondary-foreground: #ededed;
+  --muted: #292929;
+  --muted-foreground: #a3a3a3;
+  --border: #2c2c2c;
+  --input: #3d3d3d;
+  --ring: #8f8f8f;
+
+  --feature: #222222;
+
+  --chart-1: #f2f2f2;
+  --chart-2: #7d7d7d;
+
+  --share-1: #f2f2f2;
+  --share-2: #c9c9c9;
+  --share-3: #a3a3a3;
+  --share-4: #808080;
+  --share-5: #626262;
+  --share-6: #484848;
+
+  --warning: #d9a13b;
+  --warning-foreground: #e6b65c;
+  --warning-muted: #3d3018;
+  --destructive: #ea7467;
+  --destructive-muted: #43221e;
+}
+
+@layer base {
+  * {
+    @apply border-border;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply font-sans;
+    accent-color: var(--primary);
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

@@ -1,0 +1,28 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/features/auth/session";
+import type { FormState } from "@/lib/form-state";
+import { saveResult } from "@/lib/supabase/save-result";
+import { createClient } from "@/lib/supabase/server";
+import { recordId } from "@/lib/validation";
+
+/** Runs while the notification's own page opens, so a failure only leaves it unread. */
+export async function markAsRead(id: string) {
+  await requireUser();
+  const parsed = recordId.safeParse(id);
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", parsed.data);
+  revalidatePath("/", "layout");
+}
+
+export async function markAllAsRead(): Promise<FormState> {
+  await requireUser();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .is("read_at", null);
+  return saveResult(error, "Everything is marked as read.", "Your notifications are still unread.");
+}
