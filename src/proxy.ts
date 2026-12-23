@@ -64,6 +64,8 @@ export async function proxy(request: NextRequest) {
   if (data && isGuestPath) {
     return redirectWithCookies("/dashboard", request, response);
   }
+  // Vercel labels pages "public", also those that end up with someone's own figures in them. No browser or proxy may keep a copy.
+  response.headers.set("cache-control", "private, no-store");
   return response;
 }
 
