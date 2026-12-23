@@ -1,6 +1,6 @@
 # Architecture
 
-POCKET is one Next.js app (App Router, React Server Components, TypeScript) on one Supabase project (PostgreSQL, Auth, Storage, Realtime). There is no other backend. The AI features call Google's Gemini from the server and can be left out.
+POCKET is one Next.js app (App Router, React Server Components, TypeScript) on one Supabase project (PostgreSQL, Auth, Storage, Realtime). There is no other backend.
 
 ## Structure
 
@@ -40,7 +40,6 @@ Static parts of a page are made at build time and the private parts stream in fo
 - **Supabase never answers.** Every request from the server stops after 15 seconds (`fetchWithTimeLimit` in `src/lib/supabase/config.ts`), and then the same happens.
 - **Supabase Auth is down.** People who are logged in can carry on. A server that has only just started can't check their session yet and sends them to the login page. The session itself stays, and works again afterwards.
 - **A photo can't be stored.** The app says so, and no record points at a photo that isn't there. A goal or space is saved without its cover, a receipt isn't kept.
-- **The AI is off, slow or wrong.** Only the assistant and the reading of receipts are affected, and both say so.
 - **The device is offline.** See [Offline](#offline).
 
 Error screens are `error.tsx`, `global-error.tsx` and `not-found.tsx`. A record that belongs to someone else looks exactly like one that doesn't exist.
@@ -61,26 +60,11 @@ What each figure means is in [FINANCIAL-CALCULATIONS.md](FINANCIAL-CALCULATIONS.
 
 The PDF lists the latest 300 records and the CSV all of them. The PDF uses the app's typeface, Geist (SIL Open Font License, in `reports/fonts/`), because the fonts built into PDF have no ₱. It has no emoji.
 
-## AI features
+## Receipts and suggestions
 
-**The AI never works out an amount and never writes a record.** POCKET's own functions add everything up. The model picks which of them to call, and puts the results in words.
+**Receipts.** The browser shrinks the photo and turns it into a JPEG, which also removes its location. It goes to the private bucket `receipts`, under its owner's id. Its owner fills in the details, and nothing is recorded until they save it. The same photo, receipt number or amount around the same day gives a warning first.
 
-| Part | Where |
-| --- | --- |
-| What POCKET asks of a model, whoever runs it | `features/ai/provider.ts`. Another provider means one more `AiProvider`, chosen in `config.ts`. |
-| Consent, limits and usage, before and after every request | `features/ai/request.ts` and the database function `begin_ai_request` |
-| What the assistant can look up | `features/ai/lookups.ts`. Read-only functions with checked arguments, run with the signed-in person's own session |
-| Checking the answer | `features/ai/assistant.ts`. An answer has a fixed shape, and an amount that no lookup returned is refused |
-
-- **Consent is per feature** and off until someone turns it on in Settings. The database checks it on every request, so turning it off works at once. Raise `CONSENT_VERSION` in `features/ai/features.ts` when the wording changes in meaning, and everyone is asked again.
-- **As little as possible is sent.** Totals rather than records, never an email address, a person's name from an account, an id or a password. A chat about a space only uses that space's totals.
-- **Text from records and receipts is data.** The model can't do anything but look things up, so an instruction hidden in a title has nothing to act with.
-- **Limits:** 8 requests a minute and 100 in 24 hours per person, one question of limited length, and a time limit. They are counted in the database.
-- **Retention:** chats are deleted 90 days after their last message, or sooner by their owner. The usage log keeps counts and never what was said. Server logs hold error codes only.
-
-**Receipts.** The browser shrinks the photo and turns it into a JPEG, which also removes its location. It goes to the private bucket `receipts`, under its owner's id. What the AI reads only fills in a form, and nothing is recorded until its owner saves it. The same photo, receipt number or amount around the same day gives a warning first. Without the AI, the form can be filled in by hand. The lines of a receipt are for reference and count nowhere.
-
-**Suggestions** (`features/suggestions/suggestions.ts`) are fixed rules over the figures of Insights. Each one shows its figures, days and assumptions, and says nothing when there is too little to go on. The AI can only explain one in other words.
+**Suggestions** (`features/suggestions/suggestions.ts`) are fixed rules over the figures of Insights. Each one shows its figures, days and assumptions, and says nothing when there is too little to go on.
 
 ## Automation
 

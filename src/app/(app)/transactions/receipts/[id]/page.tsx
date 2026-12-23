@@ -6,16 +6,13 @@ import { BackLink } from "@/components/back-link";
 import { DashboardSection } from "@/components/dashboard-section";
 import { PageHeader } from "@/components/layout/page-header";
 import { ListSkeleton } from "@/components/list-skeleton";
-import { isAiSetUp } from "@/features/ai/config";
-import { getAllowedAi } from "@/features/ai/data";
 import { MarkSeen } from "@/features/notifications/components/mark-seen";
 import { getUnreadAbout } from "@/features/notifications/data";
 import { getPocketOptions } from "@/features/pockets/data";
-import { DeleteReceiptButton, ReadButton } from "@/features/receipts/components/receipt-buttons";
+import { DeleteReceiptButton } from "@/features/receipts/components/receipt-buttons";
 import { ReceiptForm } from "@/features/receipts/components/receipt-form";
 import { getMatches, getReceipt } from "@/features/receipts/data";
-import { describeMatch, printedAmount } from "@/features/receipts/matches";
-import type { Reading } from "@/features/receipts/reading";
+import { describeMatch } from "@/features/receipts/matches";
 import { getCategories } from "@/features/transactions/data";
 import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
@@ -39,12 +36,12 @@ async function ReceiptDetails({ params }: Pick<PageProps<"/transactions/receipts
   if (!id.success) notFound();
   const [receipt, unread] = await Promise.all([getReceipt(id.data), getUnreadAbout(id.data)]);
   if (!receipt) notFound();
-  const { reading, transaction, photoUrl } = receipt;
+  const { transaction, photoUrl } = receipt;
   return (
     <>
       <MarkSeen ids={unread} />
       <PageHeader
-        title={transaction ? transaction.title : "Check this receipt"}
+        title={transaction ? transaction.title : "Fill in this receipt"}
         description={
           transaction
             ? `Saved as an expense${transaction.voided_at ? ", which was voided later" : ""}.`
@@ -104,77 +101,24 @@ async function ReceiptDetails({ params }: Pick<PageProps<"/transactions/receipts
               </dl>
             </DashboardSection>
           ) : (
-            <CheckReceipt id={receipt.id} reading={reading} />
+            <FillInReceipt id={receipt.id} />
           )}
-          {reading && reading.items.length > 0 && <Items reading={reading} />}
         </div>
       </div>
     </>
   );
 }
 
-const confidence = {
-  high: "The photo was easy to read.",
-  medium: "Parts of the photo were hard to read.",
-  low: "The photo was hard to read, so expect mistakes.",
-};
-
-async function CheckReceipt({ id, reading }: { id: string; reading: Reading | null }) {
-  const isInPesos = reading?.currency === "PHP";
-  const [allowed, categories, pockets, matches] = await Promise.all([
-    getAllowedAi(),
+async function FillInReceipt({ id }: { id: string }) {
+  const [categories, pockets, matches] = await Promise.all([
     getCategories(),
     getPocketOptions(),
-    getMatches(id, {
-      merchant: reading?.merchant ?? "",
-      amount: isInPesos ? reading.total : null,
-      date: reading?.date ?? null,
-      reference: reading?.reference ?? "",
-    }),
+    // Only the photo is known so far. Saving looks again, with everything that was filled in.
+    getMatches(id, { merchant: "", amount: null, date: null, reference: "" }),
   ]);
   return (
-    <DashboardSection
-      title="Details"
-      action={isAiSetUp() && allowed.has("receipts") && <ReadButton id={id} isRead={reading !== null} />}
-    >
-      {reading && (
-        <p className="mb-5 text-sm text-muted-foreground">
-          {reading.isReceipt
-            ? `${confidence[reading.confidence]} AI filled this in and can be wrong, so compare it with the photo.`
-            : "This doesn’t look like a receipt. If it is one, fill in the details yourself or take a clearer photo."}
-        </p>
-      )}
-      {/* The key fills the form in again after another reading. */}
-      <ReceiptForm
-        key={JSON.stringify(reading)}
-        id={id}
-        reading={reading}
-        matches={matches.map(describeMatch)}
-        categories={categories}
-        pockets={pockets}
-      />
-    </DashboardSection>
-  );
-}
-
-function Items({ reading: { items, currency } }: { reading: Reading }) {
-  return (
-    <DashboardSection title="Items on the receipt">
-      <p className="mb-4 text-sm text-muted-foreground">
-        Read from the photo for reference. Only the total is recorded.
-      </p>
-      <ul className="space-y-2 text-sm">
-        {items.map(({ name, amount }, index) => (
-          <li key={index} className="flex justify-between gap-6">
-            <span className="min-w-0 wrap-anywhere">{name}</span>
-            {amount !== null && (
-              <span className="shrink-0 tabular-nums">
-                {currency === "PHP" ? formatPeso(amount) : printedAmount(amount, currency)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+    <DashboardSection title="Details">
+      <ReceiptForm id={id} matches={matches.map(describeMatch)} categories={categories} pockets={pockets} />
     </DashboardSection>
   );
 }

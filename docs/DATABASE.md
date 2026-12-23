@@ -11,7 +11,8 @@ PostgreSQL on Supabase. The migrations in `supabase/migrations/` are the only so
 | Shared Spaces | `shared_spaces`, `shared_space_members`, `shared_space_invitations`, `shared_activity_logs` |
 | Shared money | `shared_savings_goals`, `shared_savings_goal_entries`, `shared_transactions`, `shared_expense_splits`, `shared_settlements`, `shared_budgets` |
 | Automation | `recurring_transactions`, `recurring_occurrences`, `savings_reminders`, `notifications`, `notification_settings`, `summary_schedules` |
-| AI | `ai_consents`, `ai_requests`, `ai_conversations`, `ai_messages`, `receipts`, `suggestion_dismissals` |
+| Receipts and suggestions | `receipts`, `suggestion_dismissals` |
+| Not used | `ai_consents`, `ai_requests`, `ai_conversations`, `ai_messages`, and `receipts.reading`. The app had AI features until December 2026. Nothing writes to these any more |
 
 The views (`*_summaries`, `*_history`, `shared_split_balances`, `shared_debts` and others) add records up. They run with the reader's own permissions (`security_invoker`).
 
@@ -40,7 +41,7 @@ Migrations only go forward. To undo one, write another. Never edit a migration t
 | Job | When | What it does |
 | --- | --- | --- |
 | `run-automation` | Five past every hour | Due recurring transactions, reminders, summaries, alerts |
-| `forget-old-ai-data` | 3:15 at night in Manila | Deletes chats and AI usage counts older than 90 days |
+| `forget-old-ai-data` | 3:15 at night in Manila | Nothing any more. It emptied the unused AI tables above |
 
 They need the `pg_cron` extension, which the migrations switch on. A Supabase project that is paused runs no jobs.
 

@@ -9,9 +9,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { legal } from "@/config/legal";
 import { DeleteAccount } from "@/features/account/components/delete-account";
 import { getSpacesToHandOver } from "@/features/account/data";
-import { deleteAllChats } from "@/features/ai/actions";
-import { AiChoices } from "@/features/ai/components/ai-choices";
-import { getAllowedAi, getChats } from "@/features/ai/data";
 import { logout, requestOwnPasswordReset } from "@/features/auth/actions";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { textLink } from "@/features/auth/components/text-link";
@@ -25,12 +22,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const [profile, allowed, chats, spacesToHandOver] = await Promise.all([
-    getProfile(),
-    getAllowedAi(),
-    getChats(),
-    getSpacesToHandOver(),
-  ]);
+  const [profile, spacesToHandOver] = await Promise.all([getProfile(), getSpacesToHandOver()]);
   return (
     <div className="max-w-2xl space-y-5">
       <PageHeader title="Settings" description={`Using POCKET since ${formatMonth(profile.joinedAt)}`} />
@@ -63,33 +55,13 @@ export default async function SettingsPage() {
           buttonClassName="w-full sm:w-auto"
         />
       </DashboardSection>
-      <div id="ai" className="scroll-mt-5">
-        <DashboardSection title="AI features">
-          <AiChoices allowed={allowed} submitLabel="Save AI choices" />
-          {chats.length > 0 && (
-            <ActionForm
-              action={deleteAllChats}
-              submitLabel="Delete all my chats"
-              pendingLabel="Deleting…"
-              variant="outline"
-              className="mt-6 border-t pt-5"
-              buttonClassName="w-full sm:w-auto"
-            >
-              <p className="text-sm text-muted-foreground">
-                Deleting your chats with the assistant can’t be undone. Your financial records stay as they are.
-              </p>
-            </ActionForm>
-          )}
-        </DashboardSection>
-      </div>
-
       <DashboardSection title="Install POCKET">
         <Install />
       </DashboardSection>
       <DashboardSection title="Your data">
         <p className="text-sm text-muted-foreground">
-          Get one file with everything you stored: your records, your part of Shared Spaces and your chats. It opens in any
-          text editor. Photos aren’t in it, so save those from their own pages.
+          Get one file with everything you stored: your records and your part of Shared Spaces. It opens in any text editor.
+          Photos aren’t in it, so save those from their own pages.
         </p>
         <a href="/settings/export" download className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-11 w-full px-5 sm:w-auto")}>
           <Download aria-hidden="true" />

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Contact, Gap, LegalPage, Operator } from "@/components/legal";
 import { legal } from "@/config/legal";
-import { aiFeatures } from "@/features/ai/features";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -19,7 +18,6 @@ export default function PrivacyPage() {
         <ul>
           <li>POCKET stores what you type in and the photos you add. It has no connection to your bank or e-wallet.</li>
           <li>Your personal records are only for you. In a Shared Space, its members see what is recorded there.</li>
-          <li>AI features are off until you turn them on, and everything else works without them.</li>
           <li>There are no ads and no tracking. Your data isn’t sold.</li>
           <li>
             You can download your data and delete your account yourself, in{" "}
@@ -52,13 +50,10 @@ export default function PrivacyPage() {
             of changes to them. POCKET calculates your totals from these.
           </li>
           <li>
-            <strong>Receipts:</strong> the photo and what was read from it, if you use the scanner.
+            <strong>Receipts:</strong> the photos you add, and the tax and receipt number if you fill them in.
           </li>
           <li>
             <strong>Shared Spaces:</strong> what members record there, who recorded it, and the email addresses you invite.
-          </li>
-          <li>
-            <strong>Chats with the assistant,</strong> how often you used AI features, and which of them you agreed to.
           </li>
           <li>
             <strong>Technical data:</strong> when you logged in, and the short-lived logs our providers keep to run the
@@ -66,8 +61,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          We use this to provide the service you signed up for, and AI features only with your consent.{" "}
-          <Gap>legal bases, confirmed by a lawyer</Gap>
+          We use this to provide the service you signed up for. <Gap>legal bases, confirmed by a lawyer</Gap>
         </p>
       </section>
       <section>
@@ -90,38 +84,18 @@ export default function PrivacyPage() {
             </strong>{" "}
             sends the emails to confirm your address and reset your password.
           </li>
-          <li>
-            <strong>Google</strong> receives data only when you use an AI feature that you turned on.
-          </li>
         </ul>
         <p>
           Some of them are outside the Philippines. <Gap>agreements with each provider, checked by a lawyer</Gap>
         </p>
       </section>
       <section>
-        <h2>AI features</h2>
-        <p>They use Google’s Gemini. You choose each one separately, and this is what it sends when you use it:</p>
-        <ul>
-          {Object.values(aiFeatures).map(({ label, sent }) => (
-            <li key={label}>
-              <strong>{label}:</strong> {sent}
-            </li>
-          ))}
-        </ul>
-        <p>
-          Your name, email address, profile photo and password are never sent. POCKET asks Google not to store these
-          requests. Google says it keeps them for a limited time to detect abuse, and doesn’t use what its paid service
-          receives to improve its products.
-        </p>
-      </section>
-      <section>
         <h2>How long it is kept</h2>
         <ul>
           <li>Your records stay until you delete your account. Voided transactions stay too, so totals can be traced.</li>
-          <li>A chat is deleted 90 days after its last message, or when you delete it. So is the count of AI requests.</li>
           <li>
-            When you delete your account, your records, photos and chats are deleted right away. Members of a space you
-            shared keep its records, with “Former member” in place of your name. Notes and titles you wrote there stay.
+            When you delete your account, your records and photos are deleted right away. Members of a space you shared
+            keep its records, with “Former member” in place of your name. Notes and titles you wrote there stay.
           </li>
           <li>
             Backups can hold deleted data for a while longer. <Gap>how long, once backups are set up</Gap>
@@ -139,8 +113,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Your rights</h2>
         <p>
-          You can see and correct your data in POCKET, download all of it, and delete it. You can turn off AI features at
-          any time. You can also ask us what we hold about you, object to how it is used, or ask for it to be blocked: write
+          You can see and correct your data in POCKET, download all of it, and delete it. You can also ask us what we hold about you, object to how it is used, or ask for it to be blocked: write
           to <Contact />. If you think your rights were ignored, you can complain to the National Privacy Commission of the
           Philippines.
         </p>

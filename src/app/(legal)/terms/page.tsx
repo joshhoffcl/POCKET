@@ -33,14 +33,6 @@ export default function TermsPage() {
         </ul>
       </section>
       <section>
-        <h2>AI features</h2>
-        <p>
-          They are optional. Answers, receipt readings and explanations come from an AI and can be incomplete or wrong. They
-          are information, not advice. Check them before you decide anything, and check every receipt before you save it. The
-          AI can’t move money or change your records.
-        </p>
-      </section>
-      <section>
         <h2>Your account</h2>
         <ul>
           <li>You have to be 18 or older, and use an email address that is yours.</li>

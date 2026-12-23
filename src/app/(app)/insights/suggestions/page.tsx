@@ -7,10 +7,8 @@ import { DashboardSection } from "@/components/dashboard-section";
 import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { isAiSetUp } from "@/features/ai/config";
-import { getAllowedAi } from "@/features/ai/data";
 import { InsightsSkeleton } from "@/features/insights/components/insights-skeleton";
-import { DismissButton, ExplainButton } from "@/features/suggestions/components/suggestion-buttons";
+import { DismissButton } from "@/features/suggestions/components/suggestion-buttons";
 import { getSuggestions } from "@/features/suggestions/data";
 import type { Suggestion } from "@/features/suggestions/suggestions";
 import { formatDateTime } from "@/lib/dates";
@@ -27,27 +25,16 @@ export default function SuggestionsPage() {
 }
 
 async function Suggestions() {
-  const [{ current, dismissed, missing, workedOutAt }, allowed] = await Promise.all([getSuggestions(), getAllowedAi()]);
-  const canExplain = isAiSetUp() && allowed.has("suggestions");
+  const { current, dismissed, missing, workedOutAt } = await getSuggestions();
   return (
     <div className="space-y-5">
       <p className="max-w-[75ch] text-sm text-muted-foreground">
         Worked out by fixed rules from your own records on {formatDateTime(workedOutAt)}. These are ideas to weigh, not
         financial advice.
-        {isAiSetUp() && !canExplain && (
-          <>
-            {" "}
-            AI can put them in other words if you{" "}
-            <Link href="/settings#ai" className="font-medium text-primary underline underline-offset-4">
-              turn that on in Settings
-            </Link>
-            .
-          </>
-        )}
       </p>
       {current.length > 0 ? (
         current.map((suggestion) => (
-          <SuggestionCard key={suggestion.key} suggestion={suggestion} canExplain={canExplain} workedOutAt={workedOutAt} />
+          <SuggestionCard key={suggestion.key} suggestion={suggestion} workedOutAt={workedOutAt} />
         ))
       ) : (
         <div className="rounded-2xl bg-card">
@@ -87,15 +74,7 @@ async function Suggestions() {
   );
 }
 
-function SuggestionCard({
-  suggestion,
-  canExplain,
-  workedOutAt,
-}: {
-  suggestion: Suggestion;
-  canExplain: boolean;
-  workedOutAt: string;
-}) {
+function SuggestionCard({ suggestion, workedOutAt }: { suggestion: Suggestion; workedOutAt: string }) {
   const id = useId();
   const { key, title, explanation, figures, period, step, assumptions, progress } = suggestion;
   return (
@@ -139,12 +118,9 @@ function SuggestionCard({
           <li>Worked out on {formatDateTime(workedOutAt)}.</li>
         </ul>
       </details>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Link href={step.href} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
-          {step.label}
-        </Link>
-        {canExplain && <ExplainButton suggestion={{ key, title }} />}
-      </div>
+      <Link href={step.href} className={cn(buttonVariants({ variant: "outline" }), "mt-2 h-11 px-4")}>
+        {step.label}
+      </Link>
     </article>
   );
 }

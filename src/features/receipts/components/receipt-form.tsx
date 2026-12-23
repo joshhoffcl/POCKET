@@ -13,32 +13,23 @@ import type { PocketOption } from "@/features/pockets/types";
 import { paymentMethods } from "@/features/transactions/schemas";
 import type { Category } from "@/features/transactions/types";
 import { today } from "@/lib/dates";
-import { formatPeso, toPesoInput } from "@/lib/money";
+import { formatPeso } from "@/lib/money";
 import { confirmReceipt } from "../actions";
-import { printedAmount } from "../matches";
-import type { Reading, ReadingField } from "../reading";
 
-/** Filled with what was read, or empty. Nothing is recorded until its owner sends it. */
+/** Filled in from the photo by its owner. Nothing is recorded until its owner sends it. */
 export function ReceiptForm({
   id,
-  reading,
   matches,
   categories,
   pockets,
 }: {
   id: string;
-  reading: Reading | null;
   /** Descriptions of records that may be the same purchase. */
   matches: string[];
   categories: Category[];
   pockets: PocketOption[];
 }) {
   const router = useRouter();
-  const check = (field: ReadingField) =>
-    reading?.unsure.includes(field) ? "Hard to read. Check it against the photo." : undefined;
-  // POCKET keeps pesos and converts nothing.
-  const isInPesos = !reading || reading.currency === "PHP";
-  const inPesos = (amount: number | null | undefined) => (isInPesos && amount ? toPesoInput(amount) : undefined);
   const openPockets = pockets.filter(({ archived_at }) => archived_at === null);
   return (
     <ActionForm
@@ -56,27 +47,14 @@ export function ReceiptForm({
         label="Merchant or description"
         maxLength={120}
         autoComplete="off"
-        defaultValue={reading?.merchant}
-        hint={check("merchant")}
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <MoneyField
-          name="amount"
-          label="Total"
-          defaultValue={inPesos(reading?.total)}
-          hint={
-            !isInPesos && reading.total
-              ? `The receipt says ${printedAmount(reading.total, reading.currency)}. Enter what you paid in pesos.`
-              : check("total")
-          }
-        />
+        <MoneyField name="amount" label="Total" />
         <TextField
           type="date"
           name="date"
           label="Date"
           max={today()}
-          defaultValue={reading?.date ?? undefined}
-          hint={check("date")}
         />
       </div>
       <SelectField
@@ -86,8 +64,6 @@ export function ReceiptForm({
           { value: "", label: "Choose a category" },
           ...categories.filter(({ type }) => type === "expense").map(({ id, name }) => ({ value: id, label: name })),
         ]}
-        defaultValue={reading?.categoryId ?? ""}
-        hint={reading?.categoryId ? "Suggested from the receipt. Change it if it doesn’t fit." : undefined}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField
@@ -98,8 +74,6 @@ export function ReceiptForm({
             { value: "", label: "Not set" },
             ...Object.entries(paymentMethods).map(([value, label]) => ({ value, label })),
           ]}
-          defaultValue={reading?.paymentMethod ?? ""}
-          hint={reading?.paymentMethod ? check("payment_method") : undefined}
         />
         {openPockets.length > 0 && (
           <SelectField
@@ -114,15 +88,13 @@ export function ReceiptForm({
         )}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <MoneyField name="tax" label="Tax in the total" optional defaultValue={inPesos(reading?.tax)} hint={check("tax")} />
+        <MoneyField name="tax" label="Tax in the total" optional />
         <TextField
           name="reference"
           label="Receipt number"
           optional
           maxLength={60}
           autoComplete="off"
-          defaultValue={reading?.reference}
-          hint={reading?.reference ? check("reference") : undefined}
         />
       </div>
       <TextAreaField name="notes" label="Notes" optional maxLength={500} />

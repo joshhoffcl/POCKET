@@ -9,7 +9,7 @@
 
 ## Unit tests
 
-They cover the parts that decide something without a database: money and dates, validation, splits, budget periods and status, forecasts, findings, suggestions, recurring dates, reading receipts, checking the assistant's answers, and offline drafts. They use Node's own test runner, so a tested file imports with relative paths and the `.ts` ending.
+They cover the parts that decide something without a database: money and dates, validation, splits, budget periods and status, forecasts, findings, suggestions, recurring dates, and offline drafts. They use Node's own test runner, so a tested file imports with relative paths and the `.ts` ending.
 
 ## Database tests
 
@@ -29,10 +29,9 @@ Run these by hand on staging, on a production build (`npm run build && npm start
 
 1. Register, confirm the address, log in, create a goal, add to it, record an expense, set a budget. The dashboard and Insights show the same totals.
 2. Create a space, invite a second account, accept. Both add to a shared goal. Record an expense, split it, settle it.
-3. Turn an AI feature on, ask a question, compare the answer with Insights, turn it off. The assistant refuses.
-4. Scan a receipt, correct what was read, save it. One transaction appears.
-5. Install the app, switch the connection off, write a transaction, switch it on. It is saved once.
-6. Download your data, then delete the account. The other member still sees the shared history.
-7. Look at the main pages at 320, 390, 768 and 1280 pixels, in light and dark, and go through a form with the keyboard alone.
+3. Add a photo of a receipt, fill in the details, save it. One transaction appears.
+4. Install the app, switch the connection off, write a transaction, switch it on. It is saved once.
+5. Download your data, then delete the account. The other member still sees the shared history.
+6. Look at the main pages at 320, 390, 768 and 1280 pixels, in light and dark, and go through a form with the keyboard alone.
 
 There are no automated browser tests in the repository. If releases become frequent, automate this list first.

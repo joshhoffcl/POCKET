@@ -10,13 +10,12 @@ POCKET runs on Vercel and Supabase. It needs Node 24, which `package.json` asks 
 | Branch | any except `main` | `main` |
 | Supabase project | its own | its own |
 | People | test accounts only | real people |
-| Gemini key | its own, with a low spending limit | its own, with a spending limit |
 
 **Never point staging at the production database**, and never copy real people's records to staging.
 
 ## Environment variables
 
-Set each one separately for Preview and Production, and mark the Gemini key as sensitive.
+Set each one separately for Preview and Production.
 
 | Variable | Needed | |
 | --- | --- | --- |
@@ -25,8 +24,6 @@ Set each one separately for Preview and Production, and mark the Gemini key as s
 | `NEXT_PUBLIC_OPERATOR_NAME` | before launch | Who runs POCKET, for the legal pages |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | before launch | Shown in Settings and on the legal pages |
 | `NEXT_PUBLIC_DATA_REGION` | before launch | Where the database is, such as `Singapore` |
-| `GEMINI_API_KEY` | for AI | Server only |
-| `GEMINI_MODEL` | no | |
 
 `NEXT_PUBLIC_` values are built into the pages, so changing one needs a new deployment.
 
@@ -74,8 +71,6 @@ Vercel puts its feedback toolbar into previews. POCKET's Content Security Policy
 - [ ] SMTP provider set, and both emails received on a phone and a computer
 - [ ] Backups running, and one restored as a test
 - [ ] Operator, contact and region filled in. Privacy policy and terms reviewed by a lawyer, the marked gaps closed, `isReviewed` set in `src/config/legal.ts`
-- [ ] Google's [Gemini API terms](https://ai.google.dev/gemini-api/terms) read, and a spending limit set
-- [ ] One real receipt and a few real questions tried with the real key
 - [ ] Error monitoring chosen. The host's logs are gone too soon to read them later
 
 ## Monitoring

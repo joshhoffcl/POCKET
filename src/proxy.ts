@@ -53,10 +53,6 @@ export async function proxy(request: NextRequest) {
     toLogin.cookies.set(INVITE_COOKIE, inviteToken, inviteCookieOptions);
     return toLogin;
   }
-  // Called by scripts, which can't do anything with a login page.
-  if (!data && pathname.startsWith("/api/")) {
-    return Response.json({ message: "Your session has ended. Log in again." }, { status: 401 });
-  }
   if (!data && !isPublic) {
     return redirectWithCookies(hadSession ? "/login?notice=session-ended" : "/login", request, response);
   }

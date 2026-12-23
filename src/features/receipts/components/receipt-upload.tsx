@@ -1,21 +1,19 @@
 "use client";
 
-import { ImagePlus, LoaderCircle, ScanText } from "lucide-react";
+import { ImagePlus, LoaderCircle } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type DragEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { FormMessage } from "@/components/form/form-message";
 import { Button } from "@/components/ui/button";
 import { shrinkToJpeg } from "@/lib/image";
 import { cn } from "@/lib/utils";
-import { readReceipt, uploadReceipt } from "../actions";
+import { uploadReceipt } from "../actions";
 
-const steps = { upload: "Uploading the photo…", read: "Reading the receipt…", open: "Opening the form…" };
+const steps = { upload: "Uploading the photo…", open: "Opening the form…" };
 
 /** Takes a photo as far as the form where its owner checks it. */
-export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiSetUp: boolean }) {
+export function ReceiptUpload() {
   const router = useRouter();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -26,7 +24,7 @@ export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiS
   const url = photo?.url;
 
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  // Next keeps this page in memory after leaving it. Coming back starts with an empty scanner.
+  // Next keeps this page in memory after leaving it. Coming back starts without a photo.
   useLayoutEffect(
     () => () => {
       setPhoto(null);
@@ -54,7 +52,7 @@ export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiS
     if (!step) void choose(event.dataTransfer.files[0]);
   }
 
-  async function save(photo: { id: string; file: File }, read: boolean) {
+  async function save(photo: { id: string; file: File }) {
     setStep("upload");
     setProblem(undefined);
     try {
@@ -66,11 +64,6 @@ export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiS
         setStep(null);
         setProblem(uploaded.message);
         return;
-      }
-      if (read) {
-        setStep("read");
-        const result = await readReceipt(photo.id);
-        if (result.status === "error") toast.error(result.message);
       }
       setStep("open");
       router.push(`/transactions/receipts/${photo.id}`);
@@ -107,24 +100,11 @@ export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiS
           />
           <div className="min-w-0 flex-1 space-y-4">
             <p className="text-sm text-muted-foreground">
-              {canRead
-                ? "Check that the shop, date and total are readable. The photo goes to Google’s Gemini when you press Read receipt. You check everything before it is saved."
-                : "The photo is stored privately with your records. You fill in the details next."}
+              The photo is stored privately with your records. You fill in the details next.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {canRead && (
-                <Button className="h-11 px-5" disabled={step !== null} onClick={() => void save(photo, true)}>
-                  <ScanText aria-hidden="true" />
-                  Read receipt
-                </Button>
-              )}
-              <Button
-                variant={canRead ? "outline" : "default"}
-                className="h-11 px-5"
-                disabled={step !== null}
-                onClick={() => void save(photo, false)}
-              >
-                Fill it in myself
+              <Button className="h-11 px-5" disabled={step !== null} onClick={() => void save(photo)}>
+                Continue
               </Button>
               <Button
                 variant="ghost"
@@ -169,21 +149,6 @@ export function ReceiptScanner({ canRead, isAiSetUp }: { canRead: boolean; isAiS
         </button>
       )}
       <FormMessage status="error">{problem}</FormMessage>
-      {!canRead && (
-        <p className="text-sm text-muted-foreground">
-          {isAiSetUp ? (
-            <>
-              POCKET can also read the receipt for you.{" "}
-              <Link href="/settings#ai" className="font-medium text-primary underline underline-offset-4">
-                Turn that on in Settings
-              </Link>
-              .
-            </>
-          ) : (
-            "Reading receipts automatically isn’t set up on this server yet, so you fill in the details yourself."
-          )}
-        </p>
-      )}
     </div>
   );
 }

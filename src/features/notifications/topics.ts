@@ -1,9 +1,8 @@
-/** What can be turned off. The same keys are a check constraint on `notification_settings.muted`. */
+/** What can be turned off. A check constraint on `notification_settings.muted` allows these keys. */
 export const topics = {
   budgets: { label: "Budgets", hint: "At 50, 75, 90 and 100% of a budget, once each." },
   goals: { label: "Savings goals", hint: "At a quarter, half, three quarters and all of a goal, and before its target date." },
   recurring: { label: "Recurring transactions", hint: "When one is coming up, is due, or was recorded automatically." },
-  receipts: { label: "Receipts", hint: "When a photo has been read." },
   shared_members: { label: "Members", hint: "Who joined or left. Invitations to you always arrive." },
   shared_transactions: { label: "Transactions", hint: "What others added." },
   shared_splits: { label: "Splits and settlements", hint: "What you owe, and what was settled with you." },
@@ -14,7 +13,7 @@ export const topics = {
 export type Topic = keyof typeof topics;
 
 export const topicGroups: [title: string, topics: Topic[]][] = [
-  ["Your own records", ["budgets", "goals", "recurring", "receipts"]],
+  ["Your own records", ["budgets", "goals", "recurring"]],
   ["Shared Spaces", ["shared_members", "shared_transactions", "shared_splits", "shared_goals", "shared_budgets"]],
 ];
 

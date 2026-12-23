@@ -28,9 +28,9 @@ POCKET adds up the money you write down. It isn't connected to your bank or e-wa
 
 Income, spending, savings and budgets over any period, compared with the one before. Tap the small “i” to see what a figure means. Reports can be downloaded as PDF or CSV.
 
-## AI features
+## Receipts
 
-They are off until you turn them on in **Settings**, one by one, and each says what it sends to Google. The assistant answers questions about your records, and the scanner reads a receipt into a form that you check first. They can be wrong. They can't change anything or move money.
+Under **Transactions**, choose **Receipts** to add a photo and fill in the details from it. The photo stays with the expense.
 
 ## On your phone, and offline
 

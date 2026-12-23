@@ -10,5 +10,5 @@ export const legal = {
   /** Set this once a lawyer has read both pages. */
   isReviewed: false,
   /** Change it with every change to either page. New accounts record which version they agreed to. */
-  version: "2026-12-23",
+  version: "2026-12-24",
 };

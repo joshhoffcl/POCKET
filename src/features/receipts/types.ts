@@ -1,10 +1,6 @@
-import type { Reading } from "./reading";
-
 export type Receipt = {
   id: string;
   created_at: string;
-  /** Null when nothing was read from the photo yet. */
-  reading: Reading | null;
   tax: number | null;
   reference: string;
   /** The expense it was confirmed as. Null while it waits to be checked. */

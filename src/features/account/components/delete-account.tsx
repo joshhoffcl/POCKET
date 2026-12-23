@@ -33,8 +33,8 @@ export function DeleteAccount({ spacesToHandOver }: { spacesToHandOver: { id: st
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        This deletes your transactions, goals, budgets, pockets, receipts, photos and chats, and every space that only you
-        are in. Other members of a Shared Space keep its records, with “Former member” in place of your name. Notes and
+        This deletes your transactions, goals, budgets, pockets, receipts and photos, and every space that only you are
+        in. Other members of a Shared Space keep its records, with “Former member” in place of your name. Notes and
         titles you wrote there stay as they are.
       </p>
       <Button variant="outline" className="mt-4 h-11 w-full px-5 sm:w-auto" onClick={() => dialog.show("delete")}>

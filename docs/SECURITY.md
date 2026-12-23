@@ -6,15 +6,14 @@
 | --- | --- |
 | Reading or changing someone else's records | Row Level Security on every table, on top of `requireUser()` in the app. Changing an id in a request finds nothing |
 | Taking over a record | Owner columns are set by the database and can't be written |
-| Requests from other sites (CSRF) | Server Actions compare origin and host, cookies are `SameSite=Lax`, and `/api/assistant` only takes JSON |
+| Requests from other sites (CSRF) | Server Actions compare origin and host, and cookies are `SameSite=Lax` |
 | Script in a title, note or name (XSS) | React shows everything as text, there is no `dangerouslySetInnerHTML` with people's words, and the Content Security Policy blocks scripts from other sites |
 | SQL injection | Every query goes through the Supabase client or typed function arguments. Search text is escaped in `src/lib/supabase/list.ts` |
 | Formulas in a downloaded CSV | Text that a spreadsheet would run is written as text |
 | Being sent to another site | Redirects only go to fixed paths. The invitation cookie has a strict pattern |
 | Harmful uploads | The browser redraws every image as a JPEG, the server checks its first bytes, and the buckets only take JPEG up to 1 MB |
 | Private files | All buckets are private, and links to photos expire |
-| Instructions hidden in a record or receipt (prompt injection) | The model can only call read-only lookups with the person's own rights. It can't write, and an answer with an amount that no lookup returned is refused |
-| Too many requests | AI: 8 a minute and 100 a day per person, counted in the database. Login and email: Supabase's own limits. See [DEPLOYMENT.md](DEPLOYMENT.md) for what to add on the host |
+| Too many requests | Login and email: Supabase's own limits. See [DEPLOYMENT.md](DEPLOYMENT.md) for what to add on the host |
 | Data in shared caches | Private responses say `private, no-store` |
 
 ## Headers
@@ -48,7 +47,6 @@ The policy allows inline scripts from POCKET itself. Pages are partly made at bu
 | Variable | Where it may be |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public by design. Row Level Security is what protects the data |
-| `GEMINI_API_KEY` | Server only |
 | Supabase secret or `service_role` key, database password | Not used by the app. Never put them in it |
 
 If a key gets out: make a new one, put it on the host, deploy, then switch off the old one. Removing it from git isn't enough, because history and copies remain.

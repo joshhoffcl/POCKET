@@ -13,7 +13,3 @@ export function describeMatch({ reason, title, matched_amount: amount, matched_o
     ? `Another receipt that waits to be checked (${reasons[reason]})`
     : `${title}, ${formatPeso(amount)} on ${formatDate(day)} (${reasons[reason]})`;
 }
-
-/** An amount as a receipt shows it, in a currency POCKET may not keep. */
-export const printedAmount = (hundredths: number, currency: string) =>
-  `${currency} ${(hundredths / 100).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;

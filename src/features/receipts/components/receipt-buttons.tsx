@@ -1,29 +1,11 @@
 "use client";
 
-import { LoaderCircle, ScanText, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 import { DialogForm } from "@/components/form/dialog-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, useDialog } from "@/components/ui/dialog";
-import { announce } from "@/lib/connection";
-import { deleteReceipt, readReceipt } from "../actions";
-
-/** Fills the form in again, so it replaces what was typed there. */
-export function ReadButton({ id, isRead }: { id: string; isRead: boolean }) {
-  const [isPending, startTransition] = useTransition();
-  return (
-    <Button
-      variant="outline"
-      className="h-11 px-4"
-      disabled={isPending}
-      onClick={() => startTransition(() => announce(readReceipt(id)))}
-    >
-      {isPending ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <ScanText aria-hidden="true" />}
-      {isPending ? "Reading…" : isRead ? "Read again" : "Read receipt"}
-    </Button>
-  );
-}
+import { deleteReceipt } from "../actions";
 
 export function DeleteReceiptButton({ id, isSaved }: { id: string; isSaved: boolean }) {
   const dialog = useDialog("delete");
@@ -41,7 +23,7 @@ export function DeleteReceiptButton({ id, isSaved }: { id: string; isSaved: bool
         description={
           isSaved
             ? "The photo and its details are gone for good. The expense you recorded from it stays."
-            : "The photo and what was read from it are gone for good. Nothing was recorded from it."
+            : "The photo is gone for good. Nothing was recorded from it."
         }
         isConfirmation
       >

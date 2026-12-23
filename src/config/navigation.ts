@@ -4,7 +4,6 @@ import {
   Gauge,
   LayoutDashboard,
   type LucideIcon,
-  MessagesSquare,
   Settings,
   Target,
   Users,
@@ -28,7 +27,6 @@ export const personalNav: NavItem[] = [
   { href: "/budgets", label: "Budgets", shortLabel: "Budgets", icon: Gauge },
   { href: "/pockets", label: "My Pockets", shortLabel: "Pockets", icon: Wallet },
   { href: "/insights", label: "Insights", shortLabel: "Insights", icon: ChartColumn },
-  { href: "/assistant", label: "Assistant", shortLabel: "Assistant", icon: MessagesSquare },
 ];
 
 export const sharedNav: NavItem[] = [

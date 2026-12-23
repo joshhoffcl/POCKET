@@ -9,9 +9,7 @@ import { RoundIcon } from "@/components/item-icon";
 import { PageHeader } from "@/components/layout/page-header";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { Pagination } from "@/components/pagination";
-import { isAiSetUp } from "@/features/ai/config";
-import { getAllowedAi } from "@/features/ai/data";
-import { ReceiptScanner } from "@/features/receipts/components/receipt-scanner";
+import { ReceiptUpload } from "@/features/receipts/components/receipt-upload";
 import { getSavedReceipts, getWaitingReceipts } from "@/features/receipts/data";
 import type { Receipt } from "@/features/receipts/types";
 import { categoryIcon } from "@/features/transactions/category-icon";
@@ -25,7 +23,7 @@ export default function ReceiptsPage({ searchParams }: PageProps<"/transactions/
   return (
     <div className="space-y-5">
       <BackLink href="/transactions">Transactions</BackLink>
-      <PageHeader title="Receipts" description="Turn a photo into an expense, after you’ve checked it." />
+      <PageHeader title="Receipts" description="Keep the photo with the expense you record from it." />
       <Suspense fallback={<ListSkeleton />}>
         <Receipts searchParams={searchParams} />
       </Suspense>
@@ -35,18 +33,14 @@ export default function ReceiptsPage({ searchParams }: PageProps<"/transactions/
 
 async function Receipts({ searchParams }: Pick<PageProps<"/transactions/receipts">, "searchParams">) {
   const page = pageNumber.parse((await searchParams).page);
-  const [allowed, waiting, { receipts, total }] = await Promise.all([
-    getAllowedAi(),
-    getWaitingReceipts(),
-    getSavedReceipts(page),
-  ]);
+  const [waiting, { receipts, total }] = await Promise.all([getWaitingReceipts(), getSavedReceipts(page)]);
   return (
     <>
-      <DashboardSection title="Scan a receipt">
-        <ReceiptScanner canRead={isAiSetUp() && allowed.has("receipts")} isAiSetUp={isAiSetUp()} />
+      <DashboardSection title="Add a receipt">
+        <ReceiptUpload />
       </DashboardSection>
       {waiting.length > 0 && (
-        <DashboardSection title="Waiting for you to check">
+        <DashboardSection title="Waiting for you to fill in">
           <p className="mb-4 text-sm text-muted-foreground">These don’t count toward anything until you save them.</p>
           <ReceiptList receipts={waiting} />
         </DashboardSection>
@@ -70,7 +64,7 @@ async function Receipts({ searchParams }: Pick<PageProps<"/transactions/receipts
 function ReceiptList({ receipts }: { receipts: Receipt[] }) {
   return (
     <ul className="divide-y">
-      {receipts.map(({ id, created_at, reading, transaction }) => (
+      {receipts.map(({ id, created_at, transaction }) => (
         <li key={id} className="py-1 first:pt-0 last:pb-0">
           <Link
             href={`/transactions/receipts/${id}`}
@@ -79,7 +73,7 @@ function ReceiptList({ receipts }: { receipts: Receipt[] }) {
             <RoundIcon icon={transaction ? categoryIcon(transaction.category.icon) : ReceiptText} className="size-10" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium wrap-anywhere">
-                {transaction?.title ?? (reading?.merchant || "Receipt without details")}
+                {transaction?.title ?? "Receipt without details"}
               </span>
               <span className="block text-[0.8125rem] text-muted-foreground">
                 {transaction
