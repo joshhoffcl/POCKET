@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PocketLogo } from "@/components/brand/pocket-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { LogoMark } from "@/components/logo";
 import { textLink } from "@/features/auth/components/text-link";
 
 /** Open to everyone, signed in or not. */
@@ -9,9 +9,8 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
       <header className="flex items-center justify-between pt-3 lg:pt-6">
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-lg">
-          <LogoMark className="size-7" />
-          <span className="font-semibold tracking-tight">POCKET</span>
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg">
+          <PocketLogo />
         </Link>
         <ThemeToggle
           className="-mr-2.5 grid size-11 place-items-center rounded-full text-muted-foreground hover:text-foreground"

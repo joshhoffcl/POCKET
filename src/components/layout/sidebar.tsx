@@ -1,7 +1,7 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogoMark } from "@/components/logo";
+import { PocketLogo } from "@/components/brand/pocket-logo";
 import { type NavItem, personalNav, settingsNav, sharedNav } from "@/config/navigation";
 import { UnreadCount } from "@/features/notifications/components/unread-count";
 import { cn } from "@/lib/utils";
@@ -17,10 +17,10 @@ export function Sidebar() {
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-sidebar px-2 py-5 md:flex lg:px-4">
       <Link
         href="/dashboard"
-        className="mb-6 flex items-center justify-center gap-2.5 rounded-lg lg:justify-start lg:px-2"
+        className="mb-6 flex justify-center rounded-lg lg:justify-start lg:px-2"
       >
-        <LogoMark />
-        <span className="sr-only text-lg font-semibold tracking-tight lg:not-sr-only">POCKET</span>
+        <PocketLogo variant="mark" className="lg:hidden" />
+        <PocketLogo className="hidden lg:inline-flex" />
       </Link>
       <nav aria-label="Main" className="flex flex-1 flex-col gap-4 lg:gap-6">
         <NavGroup label="Personal" items={personalNav} />

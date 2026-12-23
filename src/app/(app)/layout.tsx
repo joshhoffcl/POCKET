@@ -1,11 +1,11 @@
 import { Bell } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
 import Link from "next/link";
+import { PocketLogo } from "@/components/brand/pocket-logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLink } from "@/components/layout/nav-link";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { LogoMark } from "@/components/logo";
 import { Toaster } from "@/components/ui/toaster";
 import { LiveUpdates } from "@/features/notifications/components/live-updates";
 import { AppUpdates } from "@/features/offline/components/app-updates";
@@ -25,9 +25,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div>
         <header className="flex items-center justify-between px-4 pt-3 sm:px-6 md:hidden">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-lg">
-            <LogoMark className="size-7" />
-            <span className="font-semibold tracking-tight">POCKET</span>
+          <Link href="/dashboard" className="inline-flex rounded-lg">
+            <PocketLogo size="small" />
           </Link>
           <div className="-mr-2.5 flex">
             <NavLink

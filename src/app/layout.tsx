@@ -8,9 +8,16 @@ const geistSans = Geist({
   subsets: ["latin", "latin-ext"],
 });
 
+const description = "Every peso has a purpose.";
+
+// The picture for shared links is `opengraph-image.png`. Vercel supplies the address in front of it.
 export const metadata: Metadata = {
   title: { default: "POCKET", template: "%s · POCKET" },
-  description: "Every peso has a purpose. Track spending, save toward goals and manage money together.",
+  description,
+  applicationName: "POCKET",
+  icons: { icon: { url: "/brand/pocket-mark.svg", type: "image/svg+xml", sizes: "any" }, apple: "/icons/apple-icon.png" },
+  openGraph: { type: "website", siteName: "POCKET", title: "POCKET", description, locale: "en_PH" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "POCKET", statusBarStyle: "default" },
 };
 

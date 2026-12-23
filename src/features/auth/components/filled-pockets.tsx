@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-/** The logo's pocket, repeated: one balance shared out between purposes. */
+/** One balance shared out between purposes. */
 const pockets = [
   { label: "Bills", level: 0.85, color: "fill-split-1" },
   { label: "Groceries", level: 0.6, color: "fill-split-2" },

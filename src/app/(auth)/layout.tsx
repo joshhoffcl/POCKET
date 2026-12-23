@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PocketLogo } from "@/components/brand/pocket-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { LogoMark } from "@/components/logo";
 import { FilledPockets } from "@/features/auth/components/filled-pockets";
 import { SetupSteps } from "@/features/auth/components/setup-steps";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -17,10 +17,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex flex-col">
         <header className="flex items-center justify-between px-4 pt-3 sm:px-6 lg:px-8 lg:pt-6">
-          <span className="inline-flex items-center gap-2">
-            <LogoMark className="size-7" />
-            <span className="font-semibold tracking-tight">POCKET</span>
-          </span>
+          <PocketLogo size="large" />
           <ThemeToggle
             className="-mr-2.5 grid size-11 place-items-center rounded-full text-muted-foreground hover:text-foreground"
             labelClassName="sr-only"

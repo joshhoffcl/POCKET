@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LogoMark } from "@/components/logo";
+import { PocketLogo } from "@/components/brand/pocket-logo";
 import { Toaster } from "@/components/ui/toaster";
 import { OfflineScreen } from "@/features/offline/components/offline-screen";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Offline", robots: { index: false } }
 export default function OfflinePage() {
   return (
     <main className="flex min-h-dvh flex-col items-center px-4 pt-[18dvh] pb-10 text-center">
-      <LogoMark className="size-10" />
+      <PocketLogo variant="mark" size="large" alt="" />
       <h1 className="mt-6 text-2xl font-semibold tracking-tight">POCKET can’t be reached</h1>
       <OfflineScreen />
       <Toaster />
