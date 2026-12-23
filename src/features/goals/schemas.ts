@@ -48,6 +48,13 @@ export const goalEntrySchema = z.object({
   note: optionalText(300),
 });
 
+export const savingsReminderSchema = z.object({
+  goalId: recordId,
+  amount: optional(pesoAmount),
+  unit: z.enum(["day", "week", "month"], "Choose how often."),
+  startsOn: calendarDay,
+});
+
 export const goalFilterSchema = z.object({
   status: z.enum(["active", "completed", "archived"]).catch("active"),
   q: z.string().trim().max(80).catch(""),

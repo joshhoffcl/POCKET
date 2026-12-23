@@ -1,6 +1,7 @@
 "use client";
 
-import { Ban, History, Pencil } from "lucide-react";
+import { Ban, History, Pencil, ReceiptText } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ActionMenu } from "@/components/action-menu";
 import { DialogForm } from "@/components/form/dialog-form";
 import { Dialog, useDialog } from "@/components/ui/dialog";
@@ -21,10 +22,12 @@ export function TransactionActions({
   categories: Category[];
   pockets: PocketOption[];
 }) {
+  const router = useRouter();
   const dialog = useDialog<"edit" | "history" | "void">("edit");
   const isVoided = transaction.voided_at !== null;
   const hasChanges = transaction.changes.length > 0;
-  if (isVoided && !hasChanges) return null;
+  const receipt = transaction.receipts.at(0);
+  if (isVoided && !hasChanges && !receipt) return null;
 
   const headings = {
     edit: { title: "Edit transaction", description: "Earlier versions are kept in its edit history." },
@@ -41,6 +44,15 @@ export function TransactionActions({
         label={`${transaction.title}, ${formatPeso(transaction.amount)}`}
         actions={[
           ...(isVoided ? [] : [{ label: "Edit", icon: Pencil, onSelect: () => dialog.show("edit") }]),
+          ...(receipt
+            ? [
+                {
+                  label: "View receipt",
+                  icon: ReceiptText,
+                  onSelect: () => router.push(`/transactions/receipts/${receipt.id}`),
+                },
+              ]
+            : []),
           ...(hasChanges ? [{ label: "Edit history", icon: History, onSelect: () => dialog.show("history") }] : []),
           ...(isVoided ? [] : [{ label: "Void", icon: Ban, onSelect: () => dialog.show("void") }]),
         ]}

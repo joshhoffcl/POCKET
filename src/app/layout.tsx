@@ -11,6 +11,7 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   title: { default: "POCKET", template: "%s · POCKET" },
   description: "Every peso has a purpose. Track spending, save toward goals and manage money together.",
+  appleWebApp: { capable: true, title: "POCKET", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -24,11 +25,14 @@ export const viewport: Viewport = {
 // Runs before first paint so a dark theme never flashes light. `ThemeToggle` writes the saved choice.
 const themeScript = `(function(){var m=matchMedia("(prefers-color-scheme: dark)");function apply(){var t;try{t=localStorage.getItem("pocket-theme")}catch(e){}document.documentElement.classList.toggle("dark",t?t==="dark":m.matches)}apply();m.addEventListener("change",apply)})()`;
 
+// Chrome may offer to install the app before React runs. The section in Settings uses this.
+const installScript = `addEventListener("beforeinstallprompt",function(e){window.pocketInstall=e;dispatchEvent(new Event("pocket-install"))})`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-PH" className={`${geistSans.variable} antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeScript};${installScript}` }} />
       </head>
       <body>{children}</body>
     </html>

@@ -1,5 +1,7 @@
-import { BellOff } from "lucide-react";
+import { BellOff, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { FilterForm } from "@/components/filter-form";
@@ -8,10 +10,13 @@ import { ChoiceField } from "@/components/form/choice-field";
 import { PageHeader } from "@/components/layout/page-header";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { Pagination } from "@/components/pagination";
+import { buttonVariants } from "@/components/ui/button";
 import { markAllAsRead } from "@/features/notifications/actions";
 import { NotificationList } from "@/features/notifications/components/notification-list";
 import { getNotifications, getUnreadCount } from "@/features/notifications/data";
+import { groupByDay } from "@/features/notifications/groups";
 import { notificationFilterSchema } from "@/features/notifications/schemas";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -20,11 +25,17 @@ export default function NotificationsPage({ searchParams }: PageProps<"/notifica
     <div className="space-y-5">
       <PageHeader
         title="Notifications"
-        description="What other people did in your Shared Spaces."
+        description="What happened in your records and your Shared Spaces."
         action={
-          <Suspense>
-            <MarkAllAsRead />
-          </Suspense>
+          <div className="flex flex-wrap items-start gap-2">
+            <Suspense>
+              <MarkAllAsRead />
+            </Suspense>
+            <Link href="/notifications/settings" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+              <SlidersHorizontal aria-hidden="true" />
+              Choices
+            </Link>
+          </div>
         }
       />
       <Suspense fallback={<ListSkeleton />}>
@@ -50,6 +61,7 @@ async function MarkAllAsRead() {
 async function Notifications({ searchParams }: Pick<PageProps<"/notifications">, "searchParams">) {
   const { show, page } = notificationFilterSchema.parse(await searchParams);
   const { notifications, total } = await getNotifications({ show, page });
+  await io();
   return (
     <>
       <FilterForm label="Filter notifications" className="max-w-xs">
@@ -66,12 +78,12 @@ async function Notifications({ searchParams }: Pick<PageProps<"/notifications">,
       </FilterForm>
       <section aria-label="Notifications" className="overflow-hidden rounded-2xl bg-card py-1.5">
         {notifications.length > 0 ? (
-          <NotificationList notifications={notifications} />
+          <NotificationList days={groupByDay(notifications)} />
         ) : (
           <EmptyState
             icon={BellOff}
             title={show === "unread" ? "Nothing unread" : "No notifications yet"}
-            description="Invitations, shared expenses, contributions, settlements and budget alerts show up here."
+            description="Budget alerts, goal milestones, recurring transactions and news from your Shared Spaces show up here."
           />
         )}
       </section>

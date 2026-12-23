@@ -39,6 +39,10 @@ const reasons: Record<string, (shortfall: string) => string> = {
   invitation_used: () => "This invitation was already used or cancelled. Reload the page.",
   invitation_expired: () => "This invitation has expired. Ask for a new link.",
   space_archived: () => "This space is archived, so nothing in it can change. Its owner can restore it.",
+  receipt_not_found: () => "This receipt no longer exists. Reload the page.",
+  too_many_receipts: () => "20 receipts are waiting to be checked. Save or delete some of them first.",
+  occurrence_not_found: () => "This was already recorded or skipped. Reload the page.",
+  too_many_recurring: () => "You already have 100 recurring transactions. Delete one you no longer need first.",
   future_date: () => "Choose today or an earlier date.",
 };
 

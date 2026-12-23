@@ -5,14 +5,16 @@ import Image from "next/image";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FormMessage } from "@/components/form/form-message";
 import { Button } from "@/components/ui/button";
+import { withConnection } from "@/lib/connection";
 import { toJpeg } from "@/lib/image";
 import { updatePhoto } from "../actions";
 import { initials } from "../photo";
 
 const SIZE = 320;
+const upload = withConnection(updatePhoto);
 
 export function PhotoForm({ name, photoUrl }: { name: string; photoUrl: string | null }) {
-  const [state, upload, isPending] = useActionState(updatePhoto, {});
+  const [state, send, isPending] = useActionState(upload, {});
   const [isUnreadable, setIsUnreadable] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -22,7 +24,7 @@ export function PhotoForm({ name, photoUrl }: { name: string; photoUrl: string |
       const formData = new FormData();
       formData.set("photo", await toJpeg(file, SIZE, SIZE), "avatar.jpg");
       setIsUnreadable(false);
-      startTransition(() => upload(formData));
+      startTransition(() => send(formData));
     } catch {
       setIsUnreadable(true);
     }

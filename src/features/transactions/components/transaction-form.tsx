@@ -9,6 +9,7 @@ import { TextAreaField } from "@/components/form/text-area-field";
 import { TextField } from "@/components/form/text-field";
 import type { PocketOption } from "@/features/pockets/types";
 import { today } from "@/lib/dates";
+import type { FormAction } from "@/lib/form-state";
 import { formatPeso, toPesoInput } from "@/lib/money";
 import { addTransaction, updateTransaction } from "../actions";
 import { paymentMethods } from "../schemas";
@@ -19,16 +20,31 @@ const methodOptions = [
   ...Object.entries(paymentMethods).map(([value, label]) => ({ value, label })),
 ];
 
-/** Records a transaction, or edits the one passed in. Rendered only in an open dialog. */
+type Start = Pick<
+  TransactionRecord,
+  "id" | "type" | "title" | "amount" | "category_id" | "occurred_on" | "payment_method" | "pocket_id" | "notes"
+>;
+
+/**
+ * Records a transaction, or edits the one passed in. Rendered only in an open dialog.
+ * With another `action`, `transaction` is only what the form starts with.
+ */
 export function TransactionForm({
   transaction,
+  action = transaction ? updateTransaction : addTransaction,
+  submitLabel,
+  isTypeFixed = false,
   categories,
   pockets,
   onClose,
 }: {
-  transaction?: TransactionRecord;
+  transaction?: Start;
+  action?: FormAction;
+  submitLabel?: string;
+  isTypeFixed?: boolean;
   categories: Category[];
-  pockets: PocketOption[];
+  /** Without a balance only the name is shown. */
+  pockets: (Omit<PocketOption, "balance"> & { balance: number | null })[];
   onClose: () => void;
 }) {
   const [id] = useState(() => transaction?.id ?? crypto.randomUUID());
@@ -41,26 +57,34 @@ export function TransactionForm({
     .filter((pocket) => pocket.archived_at === null || pocket.id === transaction?.pocket_id)
     .map((pocket) => ({
       value: pocket.id,
-      label: `${pocket.name} (${pocket.archived_at ? "archived" : formatPeso(pocket.balance)})`,
+      label: pocket.archived_at
+        ? `${pocket.name} (archived)`
+        : pocket.balance === null
+          ? pocket.name
+          : `${pocket.name} (${formatPeso(pocket.balance)})`,
     }));
   return (
     <DialogForm
-      action={transaction ? updateTransaction : addTransaction}
-      submitLabel={transaction ? "Save changes" : type === "income" ? "Record income" : "Record expense"}
+      action={action}
+      submitLabel={submitLabel ?? (transaction ? "Save changes" : type === "income" ? "Record income" : "Record expense")}
       pendingLabel="Saving…"
       onClose={onClose}
     >
       <input type="hidden" name="id" value={id} />
-      <ChoiceField
-        name="type"
-        label="Type"
-        defaultValue={type}
-        onValueChange={setType}
-        choices={[
-          { value: "expense", label: "Expense" },
-          { value: "income", label: "Income" },
-        ]}
-      />
+      {isTypeFixed ? (
+        <input type="hidden" name="type" value={type} />
+      ) : (
+        <ChoiceField
+          name="type"
+          label="Type"
+          defaultValue={type}
+          onValueChange={setType}
+          choices={[
+            { value: "expense", label: "Expense" },
+            { value: "income", label: "Income" },
+          ]}
+        />
+      )}
       <MoneyField name="amount" label="Amount" defaultValue={transaction && toPesoInput(transaction.amount)} />
       <TextField
         name="title"

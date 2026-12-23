@@ -10,6 +10,7 @@ import { resetPassword } from "@/features/auth/actions";
 import { beganWithEmailLink } from "@/features/auth/email-link";
 import { passwordRules } from "@/features/auth/schemas";
 import { getClaims } from "@/features/auth/session";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Choose a new password" };
 
@@ -33,7 +34,7 @@ async function ResetPassword() {
         />
         <Link
           href={claims ? "/settings" : "/forgot-password"}
-          className={buttonVariants({ className: "mt-6 h-11 w-full" })}
+          className={cn(buttonVariants(), "mt-6 h-11 w-full")}
         >
           {claims ? "Send a new link from Settings" : "Get a new link"}
         </Link>

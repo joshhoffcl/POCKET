@@ -8,8 +8,9 @@ const valid = {
   email: " ana@pocket.test ",
   password: "Baguio2026trip",
   confirmPassword: "Baguio2026trip",
+  agreed: "on",
 };
-const errorsFor = (changes: Partial<typeof valid>) =>
+const errorsFor = (changes: Partial<Record<keyof typeof valid, string | undefined>>) =>
   registerSchema.safeParse({ ...valid, ...changes }).error?.flatten().fieldErrors ?? {};
 
 test("register trims the name and email and accepts a strong password", () => {
@@ -25,6 +26,11 @@ test("register rejects each weak password for its own reason", () => {
   }
   const tooLong = `Aa1${"₱".repeat(24)}`; // 27 characters, 75 bytes
   assert.match(errorsFor({ password: tooLong, confirmPassword: tooLong }).password?.[0] ?? "", /shorter/);
+});
+
+test("register needs the terms agreed to", () => {
+  assert.match(errorsFor({ agreed: undefined }).agreed?.[0] ?? "", /Tick this/);
+  assert.match(errorsFor({ agreed: "off" }).agreed?.[0] ?? "", /Tick this/);
 });
 
 test("register reports a mismatch even when other fields are wrong", () => {

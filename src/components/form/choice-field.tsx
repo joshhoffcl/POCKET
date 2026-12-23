@@ -65,7 +65,9 @@ export function ChoiceField({
           </label>
         ))}
       </div>
-      <FieldNotes id={id} hint={hint} error={error} />
+      <div className="mt-2 empty:hidden">
+        <FieldNotes id={id} hint={hint} error={error} />
+      </div>
     </fieldset>
   );
 }

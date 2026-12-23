@@ -1,8 +1,9 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { createContext, type ReactNode, startTransition, useActionState, useEffect, useRef } from "react";
+import { createContext, type ReactNode, startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { connectionLost, withConnection } from "@/lib/connection";
 import type { FormAction, FormState } from "@/lib/form-state";
 import { cn } from "@/lib/utils";
 import { FormMessage } from "./form-message";
@@ -39,7 +40,7 @@ export function ActionForm({
     // Without `onSuccess` the action is passed as is, so the form also works before JavaScript loads.
     onSuccess
       ? async (previous, formData) => {
-          const next = await action(previous, formData);
+          const next = await withConnection(action)(previous, formData);
           if (next.status === "success") onSuccess(next);
           return next;
         }
@@ -47,6 +48,7 @@ export function ActionForm({
     {},
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
@@ -56,19 +58,21 @@ export function ActionForm({
     <form
       ref={formRef}
       action={onSuccess ? undefined : formAction}
-      onSubmit={
-        onSuccess &&
-        ((event) => {
+      onSubmit={(event) => {
+        if (onSuccess) {
           event.preventDefault();
           const formData = new FormData(event.currentTarget);
           startTransition(() => formAction(formData));
-        })
-      }
+        } else {
+          setIsOffline(!navigator.onLine);
+          if (!navigator.onLine) event.preventDefault();
+        }
+      }}
       noValidate
       className={cn("space-y-5", className)}
     >
       <FormStateContext value={state}>{children}</FormStateContext>
-      <FormMessage status={state.status}>{state.message}</FormMessage>
+      <FormMessage status={isOffline ? "error" : state.status}>{isOffline ? connectionLost : state.message}</FormMessage>
       <div className={cn(onCancel && "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end")}>
         {onCancel && (
           <Button variant="outline" disabled={isPending} onClick={onCancel} className="h-11 px-5">

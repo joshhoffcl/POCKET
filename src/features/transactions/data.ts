@@ -33,7 +33,7 @@ export async function getTransactions({ type, q, category, from, to, sort, page 
   const supabase = await createClient();
   let query = supabase
     .from("financial_transactions")
-    .select("*, category:transaction_categories(name, icon), pocket:money_pockets(name)", { count: "exact" });
+    .select("*, category:transaction_categories(name, icon), pocket:money_pockets(name), receipts(id), recurring_occurrences(is_automatic)", { count: "exact" });
   if (type) query = query.eq("type", type);
   if (category) query = query.eq("category_id", category);
   if (from) query = query.gte("occurred_on", from);

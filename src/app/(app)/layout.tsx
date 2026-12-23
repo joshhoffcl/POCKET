@@ -8,6 +8,8 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoMark } from "@/components/logo";
 import { Toaster } from "@/components/ui/toaster";
 import { LiveUpdates } from "@/features/notifications/components/live-updates";
+import { AppUpdates } from "@/features/offline/components/app-updates";
+import { OfflineSupport } from "@/features/offline/components/offline-support";
 import { UnreadCount } from "@/features/notifications/components/unread-count";
 
 /** Shell for every signed-in screen. `src/proxy.ts` turns away visitors without a session. */
@@ -49,6 +51,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="mx-auto max-w-7xl px-4 pt-5 pb-24 outline-none sm:px-6 md:py-8 lg:px-8"
         >
+          <AppUpdates />
+          <Suspense>
+            <OfflineSupport />
+          </Suspense>
           {children}
         </main>
       </div>

@@ -1,9 +1,7 @@
 "use client";
 
-import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * Reloads the open page's data when something happens in one of the user's spaces, or a notification arrives.
@@ -13,8 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 export function LiveUpdates() {
   const router = useRouter();
   useEffect(() => {
-    const supabase = createClient();
-    let channel: RealtimeChannel | undefined;
+    let leave = () => {};
     let timer: ReturnType<typeof setTimeout> | undefined;
     let hasConnected = false;
     let isClosed = false;
@@ -24,11 +21,14 @@ export function LiveUpdates() {
       timer = setTimeout(() => router.refresh(), 300);
     };
     const listen = async () => {
+      // Loaded after the page, which shows everything without it.
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
       const { data } = await supabase.auth.getClaims();
       // A channel that joins before the session has loaded joins as a stranger, and is refused.
       await supabase.realtime.setAuth();
       if (!data || isClosed) return;
-      channel = supabase
+      const channel = supabase
         .channel(`user:${data.claims.sub}`, { config: { private: true } })
         .on("broadcast", { event: "changed" }, refresh)
         .subscribe((status) => {
@@ -37,12 +37,14 @@ export function LiveUpdates() {
           if (hasConnected) refresh();
           hasConnected = true;
         });
+      leave = () => void supabase.removeChannel(channel);
     };
-    void listen();
+    // Without a connection the page simply doesn't update by itself.
+    listen().catch(() => {});
     return () => {
       isClosed = true;
       clearTimeout(timer);
-      if (channel) void supabase.removeChannel(channel);
+      leave();
     };
   }, [router]);
   return null;

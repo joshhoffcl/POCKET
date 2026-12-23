@@ -17,6 +17,10 @@ export type TransactionRecord = {
   /** The pocket an expense was paid from, or income went into. */
   pocket_id: string | null;
   pocket: { name: string } | null;
+  /** The receipt it was made from, or none. */
+  receipts: { id: string }[];
+  /** The planned day it was recorded for, or none. */
+  recurring_occurrences: { is_automatic: boolean }[];
   notes: string;
   /** Set instead of deleting. A voided transaction counts toward nothing. */
   voided_at: string | null;

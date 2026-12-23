@@ -50,3 +50,6 @@ export type SharedGoalEntry = GoalEntry & {
   /** Differs from the contributor when an owner or admin corrected the entry. */
   created_by: string | null;
 };
+
+/** A row of `savings_reminders`. It only reminds: the amount is never recorded by itself. */
+export type SavingsReminder = { amount: number | null; unit: "day" | "week" | "month"; starts_on: string; next_on: string };

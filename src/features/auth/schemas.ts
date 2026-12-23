@@ -27,7 +27,13 @@ export const emailSchema = z.object({ email });
 export const loginSchema = z.object({ email, password: z.string().min(1, "Enter your password.") });
 
 export const registerSchema = z
-  .object({ fullName: fullNameSchema, email, password: newPassword, confirmPassword: z.string() })
+  .object({
+    fullName: fullNameSchema,
+    email,
+    password: newPassword,
+    confirmPassword: z.string(),
+    agreed: z.literal("on", "Tick this to create an account."),
+  })
   .refine(matches, mismatch);
 
 export const newPasswordSchema = z

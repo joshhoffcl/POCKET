@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/features/auth/session";
 import { today } from "@/lib/dates";
 import { type FormState, invalidFields } from "@/lib/form-state";
+import type { TablesInsert } from "@/lib/supabase/database.types";
 import { saveCover } from "@/lib/supabase/images";
 import { saveResult } from "@/lib/supabase/save-result";
 import { createClient } from "@/lib/supabase/server";
 import { formValues, recordId } from "@/lib/validation";
-import { goalEntrySchema, goalSchema, newGoalSchema } from "./schemas";
+import { goalEntrySchema, goalSchema, newGoalSchema, savingsReminderSchema } from "./schemas";
 
 const unknownRecord: FormState = { status: "error", message: "This no longer exists. Reload the page." };
 
@@ -179,4 +180,25 @@ async function saveGoalCover(userId: string, goalId: string, formData: FormData)
   return saveCover("goal-covers", `${userId}/${goalId}`, formData, (cover_path) =>
     supabase.from("savings_goals").update({ cover_path }).eq("id", goalId).select("id").single(),
   );
+}
+
+export async function saveSavingsReminder(_: FormState, formData: FormData): Promise<FormState> {
+  await requireUser();
+  const parsed = savingsReminderSchema.safeParse(formValues(formData));
+  if (!parsed.success) return invalidFields(parsed.error);
+  const { goalId, amount, unit, startsOn } = parsed.data;
+  const supabase = await createClient();
+  // The generated types ask for `next_on`, which only the database may set.
+  const reminder = { goal_id: goalId, amount, unit, starts_on: startsOn } as TablesInsert<"savings_reminders">;
+  const { error } = await supabase.from("savings_reminders").upsert(reminder, { onConflict: "goal_id" });
+  return saveResult(error, "Reminder saved.", "The reminder wasn’t saved.");
+}
+
+export async function deleteSavingsReminder(goalId: string): Promise<FormState> {
+  await requireUser();
+  const id = recordId.safeParse(goalId);
+  if (!id.success) return unknownRecord;
+  const supabase = await createClient();
+  const { error } = await supabase.from("savings_reminders").delete().eq("goal_id", id.data);
+  return saveResult(error, "Reminder turned off.", "The reminder is still on.");
 }

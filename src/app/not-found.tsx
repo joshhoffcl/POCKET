@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoMark } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -13,7 +14,7 @@ export default function NotFound() {
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         This address doesn’t match anything in POCKET. Check the link, or start from your dashboard.
       </p>
-      <Link href="/dashboard" className={buttonVariants({ size: "lg", className: "mt-6 px-4" })}>
+      <Link href="/dashboard" className={cn(buttonVariants({ size: "lg" }), "mt-6 px-4")}>
         Go to dashboard
       </Link>
     </main>

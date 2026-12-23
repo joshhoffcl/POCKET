@@ -4,7 +4,7 @@ import { signedUrls } from "@/lib/supabase/images";
 import { containsPattern, listResult, pageRange } from "@/lib/supabase/list";
 import { createClient } from "@/lib/supabase/server";
 import type { GoalFilters, GoalHistoryFilters } from "./schemas";
-import type { GoalEntry, GoalSummary, GoalWithCover } from "./types";
+import type { GoalEntry, GoalSummary, GoalWithCover, SavingsReminder } from "./types";
 
 export const goalSorts = {
   deadline: { column: "target_date", ascending: true },
@@ -73,4 +73,17 @@ export async function getGoalNames() {
 export async function withCovers(bucket: string, goals: GoalSummary[]): Promise<GoalWithCover[]> {
   const urls = await signedUrls(bucket, goals.map((goal) => goal.cover_path));
   return goals.map((goal) => ({ ...goal, coverUrl: urls.get(goal.cover_path) ?? null }));
+}
+
+export async function getSavingsReminder(goalId: string): Promise<SavingsReminder | null> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("savings_reminders")
+    .select("amount, unit, starts_on, next_on")
+    .eq("goal_id", goalId)
+    .maybeSingle()
+    .overrideTypes<SavingsReminder, { merge: false }>();
+  if (error) throw new Error(`Could not load the reminder (${error.code})`);
+  return data;
 }

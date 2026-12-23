@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { type Currency, formatMoney, percentOf } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-const tones = {
+export const tones = {
   default: "**:data-[slot=progress-track]:bg-accent",
   warning:
     "**:data-[slot=progress-track]:bg-warning-muted **:data-[slot=progress-indicator]:bg-warning",

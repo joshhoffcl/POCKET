@@ -3,6 +3,7 @@
 import { type AuthError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { legal } from "@/config/legal";
 import { type FormState, invalidFields } from "@/lib/form-state";
 import { cookieOptions } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +17,7 @@ const UNAVAILABLE = "We couldn’t reach the sign-in service. Check your connect
 
 export async function register(_: FormState, formData: FormData): Promise<FormState> {
   const input = Object.fromEntries(formData) as Record<string, string>;
-  const values = { fullName: input.fullName, email: input.email };
+  const values = { fullName: input.fullName, email: input.email, agreed: input.agreed };
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success) return invalidFields(parsed.error, values);
 
@@ -25,7 +26,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName }, emailRedirectTo: await callbackUrl() },
+    options: { data: { full_name: fullName, agreed_to: legal.version }, emailRedirectTo: await callbackUrl() },
   });
 
   // An address that is already registered gets the same screen, so nobody can look up who has an account.
@@ -161,7 +162,10 @@ function emailRequested(error: AuthError | null, values: FormState["values"], me
 }
 
 function describe(error: AuthError): string {
-  if (isAuthRetryableFetchError(error)) return UNAVAILABLE;
+  if (isAuthRetryableFetchError(error)) {
+    logAuthError(error);
+    return UNAVAILABLE;
+  }
   switch (error.code) {
     case "invalid_credentials":
       return "That email and password don’t match. Check both and try again.";
@@ -178,7 +182,7 @@ function describe(error: AuthError): string {
   }
 }
 
-/** Codes only: messages can contain the person's email address. */
+/** Codes only: messages can contain the person's email address. Without an answer there is no code, so the kind of error is logged. */
 function logAuthError(error: AuthError) {
-  console.error("Supabase Auth error", { code: error.code, status: error.status });
+  console.error("Supabase Auth error", { code: error.code ?? error.name, status: error.status });
 }

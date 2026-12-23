@@ -12,6 +12,7 @@ import { textLink } from "@/features/auth/components/text-link";
 import { pendingInvitePath } from "@/features/auth/invite-cookie";
 import { getPendingEmail } from "@/features/auth/pending-email";
 import { getClaims } from "@/features/auth/session";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Confirm your email" };
 
@@ -31,7 +32,7 @@ async function VerificationStatus({ searchParams }: Pick<PageProps<"/verify-emai
     return (
       <>
         <PageHeader title="Email confirmed" description="Your account is ready, and you’re logged in." />
-        <Link href={invitePath ?? "/dashboard"} className={buttonVariants({ className: "mt-6 h-11 w-full" })}>
+        <Link href={invitePath ?? "/dashboard"} className={cn(buttonVariants(), "mt-6 h-11 w-full")}>
           {invitePath ? "See your invitation" : "Go to dashboard"}
         </Link>
       </>
@@ -45,7 +46,7 @@ async function VerificationStatus({ searchParams }: Pick<PageProps<"/verify-emai
           title="Log in to continue"
           description="This link was already used, or it was opened in a different browser from the one you signed up in. Your email should be confirmed, so log in with your password."
         />
-        <Link href="/login" className={buttonVariants({ className: "mt-6 h-11 w-full" })}>
+        <Link href="/login" className={cn(buttonVariants(), "mt-6 h-11 w-full")}>
           Log in
         </Link>
       </>

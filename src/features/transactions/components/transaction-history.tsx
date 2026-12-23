@@ -32,7 +32,7 @@ export function TransactionHistory({
             </>
           }
           note={transaction.notes}
-          recorded={`Added ${formatDateTime(transaction.created_at)}${transaction.changes.length > 0 ? " · Edited" : ""}`}
+          recorded={`${transaction.recurring_occurrences.at(0)?.is_automatic ? "Recorded automatically" : "Added"} ${formatDateTime(transaction.created_at)}${transaction.changes.length > 0 ? " · Edited" : ""}`}
           cancelled={transaction.voided_at && `Voided ${formatDateTime(transaction.voided_at)}`}
           amount={transaction.type === "income" ? transaction.amount : -transaction.amount}
         >

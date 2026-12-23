@@ -9,6 +9,7 @@ const tabs: [string, string][] = [
   ["/savings", "Savings"],
   ["/budgets", "Budgets"],
   ["/shared", "Shared"],
+  ["/suggestions", "Suggestions"],
   ["/reports", "Reports"],
 ];
 

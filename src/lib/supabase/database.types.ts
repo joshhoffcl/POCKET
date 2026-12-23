@@ -14,6 +14,144 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_consents: {
+        Row: {
+          agreed_at: string
+          feature: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          agreed_at?: string
+          feature: string
+          user_id?: string
+          version: number
+        }
+        Update: {
+          agreed_at?: string
+          feature?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          space_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          space_id?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          space_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_conversations_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "shared_space_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_conversations_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "shared_spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_messages: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          details: Json | null
+          id: string
+          position: number
+          role: string
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          position?: never
+          role: string
+          text: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          position?: never
+          role?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_requests: {
+        Row: {
+          created_at: string
+          feature: string
+          finished_at: string | null
+          id: string
+          input_tokens: number
+          output_tokens: number
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feature: string
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          output_tokens?: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          feature?: string
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number
+          output_tokens?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       budgets: {
         Row: {
           amount: number
@@ -212,16 +350,35 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_settings: {
+        Row: {
+          muted: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          muted?: string[]
+          user_id?: string
+        }
+        Update: {
+          muted?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null
           amount: number | null
           created_at: string
+          dedupe_key: string | null
           entity_id: string | null
+          from_date: string | null
           id: string
           read_at: string | null
-          space_id: string
+          space_id: string | null
           text: string
+          to_date: string | null
           type: string
           user_id: string
         }
@@ -230,11 +387,14 @@ export type Database = {
           actor_id?: string | null
           amount?: number | null
           created_at?: string
+          dedupe_key?: string | null
           entity_id?: string | null
+          from_date?: string | null
           id?: string
           read_at?: string | null
-          space_id: string
+          space_id?: string | null
           text: string
+          to_date?: string | null
           type: string
           user_id: string
         }
@@ -242,11 +402,14 @@ export type Database = {
           actor_id?: string | null
           amount?: number | null
           created_at?: string
+          dedupe_key?: string | null
           entity_id?: string | null
+          from_date?: string | null
           id?: string
           read_at?: string | null
-          space_id?: string
+          space_id?: string | null
           text?: string
+          to_date?: string | null
           type?: string
           user_id?: string
         }
@@ -346,6 +509,185 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      receipts: {
+        Row: {
+          created_at: string
+          id: string
+          image_hash: string
+          owner_id: string
+          reading: Json | null
+          reference: string
+          tax: number | null
+          transaction_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          image_hash: string
+          owner_id?: string
+          reading?: Json | null
+          reference?: string
+          tax?: number | null
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_hash?: string
+          owner_id?: string
+          reading?: Json | null
+          reference?: string
+          tax?: number | null
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipts_transaction_id_owner_id_fkey"
+            columns: ["transaction_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      recurring_occurrences: {
+        Row: {
+          created_at: string
+          due_on: string
+          id: string
+          is_automatic: boolean
+          owner_id: string
+          problem: string | null
+          recurring_id: string
+          status: string
+          transaction_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          due_on: string
+          id?: string
+          is_automatic?: boolean
+          owner_id: string
+          problem?: string | null
+          recurring_id: string
+          status?: string
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          due_on?: string
+          id?: string
+          is_automatic?: boolean
+          owner_id?: string
+          problem?: string | null
+          recurring_id?: string
+          status?: string
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_occurrences_recurring_id_owner_id_fkey"
+            columns: ["recurring_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_transactions"
+            referencedColumns: ["id", "owner_id"]
+          },
+          {
+            foreignKeyName: "recurring_occurrences_transaction_id_owner_id_fkey"
+            columns: ["transaction_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      recurring_transactions: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          ends_on: string | null
+          every: number
+          id: string
+          is_automatic: boolean
+          next_on: string | null
+          next_step: number
+          notes: string
+          owner_id: string
+          paused_at: string | null
+          payment_method: string | null
+          pocket_id: string | null
+          remind_days: number
+          starts_on: string
+          title: string
+          type: string
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          ends_on?: string | null
+          every: number
+          id: string
+          is_automatic?: boolean
+          next_on?: string | null
+          next_step?: number
+          notes?: string
+          owner_id?: string
+          paused_at?: string | null
+          payment_method?: string | null
+          pocket_id?: string | null
+          remind_days?: number
+          starts_on: string
+          title: string
+          type: string
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          ends_on?: string | null
+          every?: number
+          id?: string
+          is_automatic?: boolean
+          next_on?: string | null
+          next_step?: number
+          notes?: string
+          owner_id?: string
+          paused_at?: string | null
+          payment_method?: string | null
+          pocket_id?: string | null
+          remind_days?: number
+          starts_on?: string
+          title?: string
+          type?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_transactions_category_id_type_fkey"
+            columns: ["category_id", "type"]
+            isOneToOne: false
+            referencedRelation: "transaction_categories"
+            referencedColumns: ["id", "type"]
+          },
+          {
+            foreignKeyName: "recurring_transactions_pocket_id_owner_id_fkey"
+            columns: ["pocket_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "money_pockets"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
       }
       savings_goal_entries: {
         Row: {
@@ -471,6 +813,45 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      savings_reminders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          goal_id: string
+          next_on: string
+          owner_id: string
+          starts_on: string
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          goal_id: string
+          next_on: string
+          owner_id?: string
+          starts_on: string
+          unit: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          goal_id?: string
+          next_on?: string
+          owner_id?: string
+          starts_on?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "savings_reminders_goal_id_owner_id_fkey"
+            columns: ["goal_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "savings_goals"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
       }
       shared_activity_logs: {
         Row: {
@@ -1114,6 +1495,47 @@ export type Database = {
           },
         ]
       }
+      suggestion_dismissals: {
+        Row: {
+          dismissed_at: string
+          key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dismissed_at?: string
+          key: string
+          user_id?: string
+        }
+        Update: {
+          dismissed_at?: string
+          key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      summary_schedules: {
+        Row: {
+          created_at: string
+          every: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          every: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          every?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transaction_categories: {
         Row: {
           icon: string
@@ -1582,8 +2004,34 @@ export type Database = {
       }
     }
     Functions: {
+      account_files: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bucket: string
+          path: string
+        }[]
+      }
+      begin_ai_request: {
+        Args: { consent_version: number; feature: string; needs: string[] }
+        Returns: string
+      }
       cancel_space_invitation: {
         Args: { invitation: string }
+        Returns: undefined
+      }
+      confirm_receipt: {
+        Args: {
+          amount: number
+          category_id: string
+          notes: string
+          occurred_on: string
+          payment_method: string
+          pocket_id: string
+          receipt: string
+          reference: string
+          tax: number
+          title: string
+        }
         Returns: undefined
       }
       correct_goal_entry: {
@@ -1634,8 +2082,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       end_space_membership: {
         Args: { member: string; space: string }
+        Returns: undefined
+      }
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      finish_ai_request: {
+        Args: {
+          answered: boolean
+          request: string
+          tokens_in: number
+          tokens_out: number
+        }
         Returns: undefined
       }
       insights_budgets: {
@@ -1708,6 +2170,34 @@ export type Database = {
           space_type: string
           state: string
         }[]
+      }
+      receipt_matches: {
+        Args: {
+          amount: number
+          merchant: string
+          occurred_on: string
+          receipt: string
+          reference: string
+        }
+        Returns: {
+          matched_amount: number
+          matched_on: string
+          reason: string
+          title: string
+        }[]
+      }
+      record_occurrence: {
+        Args: {
+          amount: number
+          category_id: string
+          notes: string
+          occurred_on: string
+          occurrence: string
+          payment_method: string
+          pocket_id: string
+          title: string
+        }
+        Returns: undefined
       }
       renew_space_invitation: { Args: { invitation: string }; Returns: string }
       respond_to_space_invitation: {

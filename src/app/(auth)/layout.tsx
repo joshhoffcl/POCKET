@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoMark } from "@/components/logo";
@@ -28,6 +29,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <main className="mx-auto flex w-full flex-1 flex-col px-4 pt-10 pb-16 sm:max-w-sm sm:justify-center sm:px-0 sm:pt-6">
           {supabaseConfig ? children : <SetupSteps />}
         </main>
+        <footer className="flex flex-wrap justify-center gap-x-6 px-4 pb-6 text-sm text-muted-foreground">
+          <Link href="/privacy" className="rounded-sm py-2 underline-offset-4 hover:underline">
+            Privacy policy
+          </Link>
+          <Link href="/terms" className="rounded-sm py-2 underline-offset-4 hover:underline">
+            Terms of use
+          </Link>
+        </footer>
       </div>
     </div>
   );

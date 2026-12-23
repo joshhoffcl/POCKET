@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
-import { cookieOptions, requireSupabaseConfig } from "./config";
+import { cookieOptions, fetchWithTimeLimit, requireSupabaseConfig } from "./config";
 import type { Database } from "./database.types";
 
 /** For Server Components, Server Actions and Route Handlers. Make a new one for every request. */
@@ -13,6 +13,7 @@ export async function createClient() {
   const { url, publishableKey } = requireSupabaseConfig();
   return createServerClient<Database>(url, publishableKey, {
     cookieOptions,
+    global: { fetch: fetchWithTimeLimit },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

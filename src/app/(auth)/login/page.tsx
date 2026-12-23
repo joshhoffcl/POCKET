@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Log in" };
 const notices: Record<string, string> = {
   "password-updated": "Password updated. Log in with your new one.",
   invited: "Log in with the address your invitation was sent to. No account yet? Create one with that address.",
+  "account-deleted": "Your account is deleted, with everything in it.",
   "session-ended": "Your session ended. Log in to continue.",
 };
 

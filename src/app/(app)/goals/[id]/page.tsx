@@ -11,7 +11,8 @@ import { Pagination } from "@/components/pagination";
 import { GoalActions } from "@/features/goals/components/goal-actions";
 import { GoalEntryList } from "@/features/goals/components/goal-entry-list";
 import { GoalSummaryCard } from "@/features/goals/components/goal-summary-card";
-import { getGoal, getGoalHistory } from "@/features/goals/data";
+import { SavingsReminderSection } from "@/features/goals/components/savings-reminder";
+import { getGoal, getGoalHistory, getSavingsReminder } from "@/features/goals/data";
 import { today } from "@/lib/dates";
 import { pageNumber, recordId } from "@/lib/validation";
 
@@ -32,9 +33,10 @@ async function GoalDetails({ params, searchParams }: PageProps<"/goals/[id]">) {
   const id = recordId.safeParse((await params).id);
   if (!id.success) notFound();
   const page = pageNumber.parse((await searchParams).page);
-  const [goal, { entries, total }] = await Promise.all([
+  const [goal, { entries, total }, reminder] = await Promise.all([
     getGoal(id.data),
     getGoalHistory({ goal: id.data, type: "", from: "", to: "", page }),
+    getSavingsReminder(id.data),
   ]);
   if (!goal) notFound();
 
@@ -42,7 +44,10 @@ async function GoalDetails({ params, searchParams }: PageProps<"/goals/[id]">) {
     <>
       <PageHeader title={goal.name} action={<GoalActions goal={goal} isGoalPage />} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <GoalSummaryCard goal={goal} today={today()} />
+        <div className="space-y-5">
+          <GoalSummaryCard goal={goal} today={today()} />
+          {goal.status === "active" && <SavingsReminderSection goalId={goal.id} reminder={reminder} />}
+        </div>
         <div className="space-y-5">
           <DashboardSection title="Contribution history">
             {entries.length > 0 ? (

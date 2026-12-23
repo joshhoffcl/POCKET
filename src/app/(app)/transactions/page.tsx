@@ -1,4 +1,4 @@
-import { ArrowLeftRight, SearchX } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, ScanText, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,9 +29,19 @@ export default function TransactionsPage({ searchParams }: PageProps<"/transacti
         title="Transactions"
         description="Record what comes in and what goes out."
         action={
-          <Suspense fallback={<NewTransactionButton />}>
-            <NewTransaction />
-          </Suspense>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/transactions/recurring" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+              <CalendarClock aria-hidden="true" />
+              Recurring
+            </Link>
+            <Link href="/transactions/receipts" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+              <ScanText aria-hidden="true" />
+              Scan receipt
+            </Link>
+            <Suspense fallback={<NewTransactionButton />}>
+              <NewTransaction />
+            </Suspense>
+          </div>
         }
       />
       <Suspense fallback={<ListSkeleton />}>

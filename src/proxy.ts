@@ -1,12 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { INVITE_COOKIE, inviteCookieOptions } from "@/features/auth/invite-cookie";
-import { cookieOptions, supabaseConfig } from "@/lib/supabase/config";
+import { cookieOptions, fetchWithTimeLimit, supabaseConfig } from "@/lib/supabase/config";
 
 /** Only for signed-out visitors. */
 const guestPaths = ["/login", "/register", "/forgot-password"];
-/** Open to everyone, because emailed links land here with or without a session. */
-const openPaths = ["/verify-email", "/reset-password", "/auth/callback"];
+/** Open to everyone. Emailed links land on the first three with or without a session. */
+const openPaths = ["/verify-email", "/reset-password", "/auth/callback", "/privacy", "/terms"];
 
 /**
  * Refreshes the session and sends visitors to the right side of the login page.
@@ -28,6 +28,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.publishableKey, {
     cookieOptions,
+    global: { fetch: fetchWithTimeLimit },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
@@ -52,6 +53,10 @@ export async function proxy(request: NextRequest) {
     toLogin.cookies.set(INVITE_COOKIE, inviteToken, inviteCookieOptions);
     return toLogin;
   }
+  // Called by scripts, which can't do anything with a login page.
+  if (!data && pathname.startsWith("/api/")) {
+    return Response.json({ message: "Your session has ended. Log in again." }, { status: 401 });
+  }
   if (!data && !isPublic) {
     return redirectWithCookies(hadSession ? "/login?notice=session-ended" : "/login", request, response);
   }
@@ -74,5 +79,10 @@ function redirectWithCookies(path: string, request: NextRequest, response: NextR
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    // These files, the service worker and the offline page are the same for everyone, and are fetched without a session.
+    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt$|manifest\\.webmanifest$|sw\\.js$|offline$|(?:login|register|forgot-password)$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Not when they are only loaded ahead: someone who logs in at that moment would get part of the dashboard, a 404.
+    { source: "/(login|register|forgot-password)", missing: [{ type: "header", key: "next-router-prefetch" }] },
+  ],
 };

@@ -24,7 +24,7 @@ const timestamp = new Intl.DateTimeFormat("en-PH", {
 const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone });
 
 /** Today in Manila as YYYY-MM-DD, the form the date columns and date inputs use. */
-export const today = () => isoDay.format(new Date());
+export const today = (at = new Date()) => isoDay.format(at);
 
 /** `day` is YYYY-MM-DD. */
 export function addDays(day: string, count: number): string {
