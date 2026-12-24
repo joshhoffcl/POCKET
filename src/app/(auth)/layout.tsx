@@ -9,11 +9,11 @@ import { supabaseConfig } from "@/lib/supabase/config";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="m-3 mr-0 hidden flex-col justify-between rounded-2xl bg-feature p-12 text-feature-foreground lg:flex">
+      <aside className="hidden flex-col justify-between gap-10 bg-brand-forest p-12 text-brand-soft-white lg:flex">
         <p className="max-w-md text-5xl leading-[1.05] font-semibold tracking-tight text-balance">
           Every peso has a purpose.
         </p>
-        <FilledPockets className="max-w-xl" />
+        <FilledPockets />
       </aside>
       <div className="flex flex-col">
         <header className="flex items-center justify-between px-4 pt-3 sm:px-6 lg:px-8 lg:pt-6">

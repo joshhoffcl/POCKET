@@ -66,5 +66,5 @@ To check phone layouts, keep `npm run dev` running and use **Mobile Preview: Sho
 - **Amounts are positive.** A transaction's `type` carries the direction.
 - **Dates display in Asia/Manila**, through `src/lib/dates.ts`.
 - **The logo is in `public/brand/`.** Show it with `PocketLogo` from `src/components/brand/pocket-logo.tsx`, which picks the right file for the theme. The PNG and ICO icons are drawn from `pocket-mark.svg`, so make them again when it changes.
-- **The interface is monochrome**, with light and dark values in `src/app/globals.css`. The brand's green is for the logo, the app icons and the install screen, and is there as `brand-*` tokens. Use tokens, never hex values, so both themes work. Amber and red are only for budget status and always appear with text. Form errors use an icon, a heavier border and a message.
+- **The interface is monochrome**, with light and dark values in `src/app/globals.css`. The brand's green is for the logo, the app icons, the install screen and the panel beside the login form, and is there as `brand-*` tokens. Use tokens, never hex values, so both themes work. Amber and red are only for budget status and always appear with text. Form errors use an icon, a heavier border and a message.
 - **The theme follows the system** until someone picks one with the toggle.

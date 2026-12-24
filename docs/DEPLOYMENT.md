@@ -70,7 +70,7 @@ Vercel puts its feedback toolbar into previews. POCKET's Content Security Policy
 
 - [ ] SMTP provider set, and both emails received on a phone and a computer
 - [ ] Backups running, and one restored as a test
-- [ ] Operator, contact and region filled in. Privacy policy and terms reviewed by a lawyer, the marked gaps closed, `isReviewed` set in `src/config/legal.ts`
+- [ ] Operator, contact and region filled in. Privacy policy and terms reviewed by a lawyer
 - [ ] Error monitoring chosen. The host's logs are gone too soon to read them later
 
 ## Monitoring

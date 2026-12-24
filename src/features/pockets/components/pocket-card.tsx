@@ -18,7 +18,7 @@ export function PocketCard({
       <PocketIcon pocket={pocket} />
       <div className="min-w-0 flex-1 text-[0.8125rem] text-muted-foreground tabular-nums">
         <h3 className="text-sm font-medium wrap-anywhere text-foreground">
-          <Link href={`/pockets/${pocket.id}`} className="underline-offset-4 hover:underline">
+          <Link href={`/pockets/${pocket.id}`} className="py-3 underline-offset-4 hover:underline">
             {pocket.name}
           </Link>
         </h3>

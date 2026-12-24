@@ -1,39 +1,33 @@
-import { useId } from "react";
+import { formatPeso } from "@/lib/money";
 
-/** One balance shared out between purposes. */
+/** An example payday shared out between purposes, in centavos, largest first. */
 const pockets = [
-  { label: "Bills", level: 0.85, color: "fill-split-1" },
-  { label: "Groceries", level: 0.6, color: "fill-split-2" },
-  { label: "Baguio trip", level: 0.42, color: "fill-split-3" },
-  { label: "Emergencies", level: 0.7, color: "fill-split-1" },
+  { label: "Bills", amount: 1_200_000 },
+  { label: "Groceries", amount: 800_000 },
+  { label: "Emergencies", amount: 750_000 },
+  { label: "International trip", amount: 450_000 },
 ];
-const HEIGHT = 15.5;
-const OUTLINE = `M0 0h16v7.5a8 8 0 0 1-16 0Z`;
+const payday = pockets.reduce((sum, { amount }) => sum + amount, 0);
 
-export function FilledPockets({ className }: { className?: string }) {
-  const id = useId();
+export function FilledPockets() {
   return (
-    <div aria-hidden="true" className={className}>
-      <ul className="grid grid-cols-4 gap-5">
-        {pockets.map(({ label, level, color }, index) => (
+    <div aria-hidden="true">
+      <p className="text-sm text-brand-mint">Example payday</p>
+      <p className="mt-1 text-4xl font-semibold tracking-tight">{formatPeso(payday)}</p>
+      <ul className="mt-10 grid grid-cols-4 items-end gap-5 text-sm">
+        {pockets.map(({ label, amount }, index) => (
           <li key={label}>
-            <svg viewBox={`0 0 16 ${HEIGHT}`} className="w-full">
-              <clipPath id={`${id}-${index}`}>
-                <path d={OUTLINE} />
-              </clipPath>
-              <g clipPath={`url(#${id}-${index})`}>
-                <rect width="16" height={HEIGHT} className="fill-feature-foreground/10" />
-                <rect
-                  y={HEIGHT * (1 - level)}
-                  width="16"
-                  height={HEIGHT * level}
-                  className={`animate-in ease-[cubic-bezier(0.22,1,0.36,1)] fill-mode-both duration-1000 [transform-box:fill-box] slide-in-from-bottom ${color}`}
-                  style={{ animationDelay: `${index * 120}ms` }}
+            <p className="text-brand-mint">{label}</p>
+            <p className="font-medium tabular-nums">{formatPeso(amount)}</p>
+            <div className="mt-3 flex aspect-4/5 flex-col bg-brand-soft-white/10 [clip-path:polygon(0_0,100%_0,100%_87%,84%_100%,16%_100%,0_87%)]">
+              <div className="h-1/8 border-b-2 border-dashed border-brand-mint/50" />
+              <div className="flex flex-1 items-end">
+                <div
+                  className="w-full animate-in bg-brand-mint ease-[cubic-bezier(0.22,1,0.36,1)] fill-mode-both duration-1000 slide-in-from-bottom"
+                  style={{ height: `${(amount / pockets[0].amount) * 100}%`, animationDelay: `${index * 120}ms` }}
                 />
-                <path d="M0 3.5c4 3 12 3 16 0" fill="none" strokeWidth="1.5" className="stroke-feature" />
-              </g>
-            </svg>
-            <p className="mt-3 text-center text-sm text-feature-muted">{label}</p>
+              </div>
+            </div>
           </li>
         ))}
       </ul>

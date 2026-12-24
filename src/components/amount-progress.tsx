@@ -41,7 +41,7 @@ export function AmountProgress({
       <div className="flex items-baseline justify-between gap-4 text-sm">
         <h3 className="min-w-0 font-medium wrap-anywhere">
           {href ? (
-            <Link href={href} className="underline-offset-4 hover:underline">
+            <Link href={href} className="py-3 underline-offset-4 hover:underline">
               {label}
             </Link>
           ) : (

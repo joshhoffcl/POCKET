@@ -60,7 +60,7 @@
 :root {
   color-scheme: light;
 
-  /* The logo, the app icons and the install screen. The same in both themes */
+  /* The logo, the app icons, the install screen and the panel beside the login form. The same in both themes */
   --brand-forest: #153b2e;
   --brand-mint: #a8e6c1;
   --brand-soft-white: #f3faf5;

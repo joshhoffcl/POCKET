@@ -26,7 +26,7 @@ export function SharedTransactionList({
           title={
             <Link
               href={`/spaces/${space.id}/transactions/${transaction.id}`}
-              className="underline-offset-4 hover:underline"
+              className="py-3 underline-offset-4 hover:underline"
             >
               {transaction.title}
             </Link>

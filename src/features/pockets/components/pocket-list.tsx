@@ -28,7 +28,7 @@ export function PocketList({ pockets, unassigned }: { pockets: DashboardPocket[]
         {pockets.map((pocket) => (
           <li key={pocket.id} className="flex items-center gap-3 font-medium">
             <PocketIcon pocket={pocket} className="size-10" />
-            <Link href={`/pockets/${pocket.id}`} className="min-w-0 flex-1 wrap-anywhere underline-offset-4 hover:underline">
+            <Link href={`/pockets/${pocket.id}`} className="-my-3 min-w-0 flex-1 py-3 wrap-anywhere underline-offset-4 hover:underline">
               {pocket.name}
             </Link>
             <span className="shrink-0">{formatPeso(pocket.balance)}</span>

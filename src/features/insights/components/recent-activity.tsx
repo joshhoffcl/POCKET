@@ -14,7 +14,7 @@ export function RecentActivity({ items }: { items: RecentItem[] }) {
           icon={goal_id ? PiggyBank : categoryIcon(icon)}
           title={
             goal_id ? (
-              <Link href={`/goals/${goal_id}`} className="underline-offset-4 hover:underline">
+              <Link href={`/goals/${goal_id}`} className="py-3 underline-offset-4 hover:underline">
                 {title}
               </Link>
             ) : (

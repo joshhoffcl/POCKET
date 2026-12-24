@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Contact, Gap, LegalPage, Operator } from "@/components/legal";
+import { Contact, LegalPage, Operator } from "@/components/legal";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -14,7 +14,7 @@ export default function TermsPage() {
         <h2>What POCKET is</h2>
         <p>
           POCKET is a notebook for money. You write down what you earn, spend, save and plan, alone or with others, and it
-          does the arithmetic. It is run by <Operator />.
+          does the math. <Operator /> runs it. By creating an account, you agree to these terms.
         </p>
       </section>
       <section>
@@ -22,44 +22,50 @@ export default function TermsPage() {
         <ul>
           <li>It isn’t a bank, an e-wallet or a payment service. It never holds, receives or sends money.</li>
           <li>
-            Balances are what you typed in. They aren’t checked against your bank or e-wallet, and can differ from what you
-            really have.
+            Balances come from what you type in. We don’t check them with your bank or e-wallet, so they can differ from
+            what you really have.
           </li>
-          <li>
-            Recording a contribution, a transfer between pockets or a settlement moves no money. You still have to pay the
-            other person yourself.
-          </li>
+          <li>Recording a payment, transfer or contribution doesn’t move money. You still have to pay it yourself.</li>
           <li>It doesn’t give financial, tax or legal advice.</li>
         </ul>
       </section>
       <section>
         <h2>Your account</h2>
         <ul>
-          <li>You have to be 18 or older, and use an email address that is yours.</li>
-          <li>Keep your password to yourself. Tell us if someone else used your account.</li>
-          <li>You can delete your account in Settings whenever you like.</li>
+          <li>You must be 18 or older and use your own email address.</li>
+          <li>Keep your password private. Tell us if someone else used your account.</li>
+          <li>
+            You can delete your account in Settings. If you own a Shared Space that others still use, make someone else the
+            owner first.
+          </li>
         </ul>
       </section>
       <section>
         <h2>Shared Spaces</h2>
         <ul>
           <li>Only invite people you trust. Everyone in a space sees everything recorded there.</li>
-          <li>Records stay in the space when someone leaves it, so that the others’ totals still add up.</li>
-          <li>What members owe each other is between them. POCKET only does the sums.</li>
+          <li>When someone leaves, their records stay, so the totals still add up.</li>
+          <li>What members owe each other is between them. POCKET only does the math.</li>
         </ul>
       </section>
       <section>
         <h2>What isn’t allowed</h2>
+        <ul>
+          <li>Trying to see other people’s data</li>
+          <li>Harming or overloading POCKET</li>
+          <li>Using POCKET for anything illegal</li>
+          <li>Storing other people’s private information without their permission</li>
+        </ul>
         <p>
-          Don’t try to reach other people’s data, disturb the service, use it for anything illegal, or store other people’s
-          private information without their agreement. We may close accounts that do. <Gap>notice and appeal process</Gap>
+          If you break these rules, we may close your account. We will email you the reason first, unless we have to act
+          right away. If you think we made a mistake, reply and we will look again.
         </p>
       </section>
       <section>
         <h2>What you write stays yours</h2>
-        <p>We only use it to run POCKET for you, as the privacy policy describes.</p>
+        <p>We only use it to run POCKET for you, as the privacy policy explains.</p>
         <p>
-          <Link href="/privacy" className="font-medium underline underline-offset-4">
+          <Link href="/privacy" className="py-3 font-medium underline underline-offset-4">
             Read the privacy policy
           </Link>
         </p>
@@ -67,15 +73,22 @@ export default function TermsPage() {
       <section>
         <h2>If something goes wrong</h2>
         <p>
-          We work to keep POCKET running and correct, but can’t promise that it is always available or free of mistakes.
-          Download your data from time to time if you depend on it. <Gap>limits of liability, written by a lawyer</Gap>
+          We work to keep POCKET running and correct, but we can’t promise it will always be available or free of mistakes.
+          If you depend on your records, download them from time to time.
+        </p>
+        <p>
+          As far as the law allows, we aren’t responsible for losses caused by missing or wrong records, or by POCKET being
+          unavailable. These terms don’t take away any rights the law gives you.
         </p>
       </section>
       <section>
         <h2>Law, changes and contact</h2>
         <p>
-          The law of the Philippines applies. <Gap>which courts, and how changes are announced</Gap> Questions? Write to{" "}
-          <Contact />.
+          The law of the Philippines applies, and its courts settle disputes. If we make an important change to these terms,
+          we will email you before it starts. If you don’t agree with it, you can delete your account.
+        </p>
+        <p>
+          Questions? Write to <Contact />.
         </p>
       </section>
     </LegalPage>

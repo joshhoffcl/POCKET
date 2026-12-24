@@ -42,7 +42,7 @@ export function Breakdown({ parts, label, currency = "PHP" }: { parts: Part[]; l
             <div className="min-w-0 flex-1 text-sm">
               <div className="flex items-baseline justify-between gap-3">
                 {href ? (
-                  <Link href={href} className="font-medium wrap-anywhere underline-offset-4 hover:underline">
+                  <Link href={href} className="-my-3 py-3 font-medium wrap-anywhere underline-offset-4 hover:underline">
                     {name}
                   </Link>
                 ) : (
